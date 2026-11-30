@@ -6,7 +6,7 @@ from Utils import Version
 from settings import get_settings
 from worlds.Files import APAutoPatchInterface
 from .options import RandomizeShops, RandomizeSkills, ShopPrices
-from .patch import shop_patch, skill_patch
+from .patch import base_patch, shop_patch, skill_patch, loot_patch
 
 if TYPE_CHECKING:
     from ..dqix import DragonQuestIX
@@ -59,6 +59,8 @@ class PatchMethods:
             procedures.append("skill_patch")
             skill_patch.write_patch(patch, opened_zipfile)
 
+        procedures.append("loot_patch")
+
         opened_zipfile.writestr("procedures.txt", "\n".join(procedures))
 
     @staticmethod
@@ -73,7 +75,6 @@ class PatchMethods:
         logging.warning(f"Starting rom patching")
 
         from .apnds import rom as apnds_rom
-        from .patch import base_patch
 
         patch_procedures: dict[
             str,
@@ -87,7 +88,8 @@ class PatchMethods:
         ] = {
             "base_patch": base_patch.patch,
             "shop_patch": shop_patch.patch,
-            "skill_patch": skill_patch.patch
+            "skill_patch": skill_patch.patch,
+            "loot_patch": loot_patch.patch
         }
 
         base_data = get_base_rom_bytes()
