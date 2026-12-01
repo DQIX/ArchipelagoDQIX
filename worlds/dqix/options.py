@@ -52,7 +52,7 @@ class ShopPrices(Choice):
     - "Global Shared" => All shops will have the same price modifier
     - "Global Random" => All shops will have a different price modifier
     """
-    display_name = "Shop prices"
+    display_name = "Shop Prices"
 
     option_vanilla = 0
     option_global_shared = 1
