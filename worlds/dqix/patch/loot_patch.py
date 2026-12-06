@@ -2,9 +2,9 @@ import logging
 import zipfile
 from typing import TYPE_CHECKING
 
-from game.Instruction import Instruction
 from ..apnds.narc import Narc
 from ..apnds.rom import Rom
+from ..game.Instruction import Instruction
 from ..game.NitroScript import NitroScript
 
 if TYPE_CHECKING:
