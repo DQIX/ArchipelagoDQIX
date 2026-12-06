@@ -12,7 +12,7 @@ class NitroScript:
 
     instructions: list[Instruction] = []
 
-    end: bytes = b'FFFF'
+    timestamp: bytes
 
     @staticmethod
     def from_bytes(data: bytes):
@@ -38,16 +38,35 @@ class NitroScript:
                 current_offset += (current_offset % 4) + 2
 
             for c in range(instruction.parameter_count):
-                param_type = instruction.parameter_types[c]
-                if param_type == 0:
-                    instruction.parameter_values.append(data[current_offset:current_offset + 4].decode("ascii"))
-                elif param_type == 1:
-                    instruction.parameter_values.append(struct.unpack("<I", data[current_offset:current_offset + 4])[0])
-                elif param_type == 2:
-                    instruction.parameter_values.append(struct.unpack("<f", data[current_offset:current_offset + 4])[0])
-                else:
-                    raise Exception("Could not parse a parameter value - this should not happen!", instruction, data[current_offset:current_offset + 4])
+                # param_type = instruction.parameter_types[c]
+                # if param_type == 0:
+                #     instruction.parameter_values.append(data[current_offset:current_offset + 4].decode("ascii"))
+                # elif param_type == 1:
+                #     instruction.parameter_values.append(struct.unpack("<I", data[current_offset:current_offset + 4])[0])
+                # elif param_type == 2:
+                #     instruction.parameter_values.append(struct.unpack("<f", data[current_offset:current_offset + 4])[0])
+                # else:
+                #     raise Exception("Could not parse a parameter value - this should not happen!", instruction, data[current_offset:current_offset + 4])
+                instruction.parameter_values.append(data[current_offset:current_offset + 4])
                 current_offset += 4
             script.instructions.append(instruction)
 
+        script.timestamp = data[-32:]
+
         return script
+
+    def to_bytes(self) -> bytes:
+        out = bytearray()
+        out += struct.pack("<IIII", self.instruction_count, self.data_section_offset, self.data_section_length, self.string_count)
+
+        for instruction in self.instructions:
+            out += instruction.to_bytes()
+
+        missing_offset = len(out) % 16
+        if missing_offset > 0:
+            for _ in range(16 - missing_offset):
+                out += b'\xFF'
+
+        out += self.timestamp
+
+        return bytes(out)
