@@ -9,10 +9,10 @@ class NitroScript:
     data_section_offset: int
     data_section_length: int
     string_count: int
-
-    instructions: list[Instruction] = []
-
     timestamp: bytes
+
+    def __init__(self):
+        self.instructions: list[Instruction] = []
 
     @staticmethod
     def from_bytes(data: bytes):

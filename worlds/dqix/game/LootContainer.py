@@ -1,4 +1,14 @@
+from enum import IntEnum
+
 from ..game.Instruction import Instruction
+
+
+class LootContainerType(IntEnum):
+    RED_CHEST = 0
+    POT = 1
+    BARREL = 2
+    CUPBOARD = 3
+    BLUE_CHEST = 4
 
 
 class LootContainer(Instruction):
