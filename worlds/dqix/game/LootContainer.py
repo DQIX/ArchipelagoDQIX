@@ -11,6 +11,13 @@ class LootContainerType(IntEnum):
     BLUE_CHEST = 4
 
 
+class LootType(IntEnum):
+    NOTHING = 0
+    GOLD = 1
+    ITEM = 2
+    AMBUSH = 3
+
+
 class LootContainer(Instruction):
     def __init__(self, instruction: Instruction):
         super().__init__()
@@ -25,11 +32,39 @@ class LootContainer(Instruction):
     def get_item_or_rank(self):
         return int.from_bytes(self.parameter_values[0], "little") & 0xFFFF
 
+    def set_item_or_rank(self, item_or_rank: int):
+        current = self.get_item_or_rank()
+        # Clear old bytes for the value, then set the new one (same as in get_item_or_rank)
+        updated = (current & ~0xFFFF) | (item_or_rank & 0xFFFF)
+
+        self.parameter_values[0] = updated.to_bytes(4, "little")
+
     def get_loot_type(self):
         return (int.from_bytes(self.parameter_values[1], "little") & 0b00001100) >> 2
+
+    def set_loot_type(self, loot_type: int):
+        current = self.get_loot_type()
+        mask = 0b00001100
+        updated = (current & ~mask) | ((loot_type << 2) & mask)
+        self.parameter_values[1] = updated.to_bytes(4, "little")
 
     def get_container_type(self):
         return (int.from_bytes(self.parameter_values[1], "little") & 0b01110000) >> 4
 
+    def set_container_type(self, container_type: int):
+        current = self.get_loot_type()
+        mask = 0b01110000
+        updated = (current & ~mask) | ((container_type << 4) & mask)
+        self.parameter_values[1] = updated.to_bytes(4, "little")
+
     def get_position(self):
         return [x for x in self.parameter_values[2:]]
+
+    def to_instruction(self):
+        instruction = Instruction()
+        instruction.opcode = self.opcode
+        instruction.parameter_count = self.parameter_count
+        instruction.parameter_types = self.parameter_types
+        instruction.parameter_values = self.parameter_values
+
+        return instruction
