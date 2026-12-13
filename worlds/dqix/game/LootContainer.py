@@ -33,7 +33,7 @@ class LootContainer(Instruction):
         return int.from_bytes(self.parameter_values[0], "little") & 0xFFFF
 
     def set_item_or_rank(self, item_or_rank: int):
-        current = self.get_item_or_rank()
+        current = int.from_bytes(self.parameter_values[0], "little") & 0xFFFF
         # Clear old bytes for the value, then set the new one (same as in get_item_or_rank)
         updated = (current & ~0xFFFF) | (item_or_rank & 0xFFFF)
 
@@ -43,7 +43,7 @@ class LootContainer(Instruction):
         return (int.from_bytes(self.parameter_values[1], "little") & 0b00001100) >> 2
 
     def set_loot_type(self, loot_type: int):
-        current = self.get_loot_type()
+        current = int.from_bytes(self.parameter_values[1], "little")
         mask = 0b00001100
         updated = (current & ~mask) | ((loot_type << 2) & mask)
         self.parameter_values[1] = updated.to_bytes(4, "little")
@@ -52,9 +52,15 @@ class LootContainer(Instruction):
         return (int.from_bytes(self.parameter_values[1], "little") & 0b01110000) >> 4
 
     def set_container_type(self, container_type: int):
-        current = self.get_loot_type()
+        current = int.from_bytes(self.parameter_values[1], "little")
         mask = 0b01110000
         updated = (current & ~mask) | ((container_type << 4) & mask)
+        self.parameter_values[1] = updated.to_bytes(4, "little")
+
+    def set_locked(self, locked: bool):
+        current = self.get_loot_type()
+        mask = 0b00000000
+        updated = (current & ~mask) | (locked & mask << 7)
         self.parameter_values[1] = updated.to_bytes(4, "little")
 
     def get_position(self):
