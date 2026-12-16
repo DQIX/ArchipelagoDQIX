@@ -10,9 +10,11 @@ from rule_builder.rules import Has, HasAll, Rule, HasAny
 from worlds.AutoWorld import World, WebWorld
 # noinspection unused-imports
 from .Client import DQIXClient
-from .Items import DQIXItems, DQIXItem, all_items, all_items_dict
+from .Items import DQIXItems, DQIXItem, all_items, all_items_dict, ItemType
 from .Locations import DQIXLocation, all_locations_dict, all_locations_by_region
 from .Rom import DQIXPatch
+from .game.loot.LootContainer import LootType
+from .helper.InventoryHelper import InventoryHelper
 from .options import EndBoss, DQIXOptions, ShopPrices
 
 
@@ -104,6 +106,9 @@ class DragonQuestIX(World):
         region_hexagon.add_event(location_name="Boss: Hexagon", item_name="Defeated Hexagoon", rule=Has("Boss Key: Hexagoon"))
         self.create_entrance(region_angel_falls, region_hexagon)
 
+        region_chests = self.create_region_with_locations(region_name="Chests")
+        self.create_entrance(region_angel_falls, region_chests)
+
         region_stornway = self.create_region_with_locations(region_name="Stornway")
         region_stornway.add_event(location_name="Boss: Wight Knight", item_name="Defeated Wight Knight", rule=Has("Boss Key: Wight Knight"))
         self.create_entrance(region_angel_falls, region_stornway, Has("Defeated Hexagoon"))
@@ -194,7 +199,8 @@ class DragonQuestIX(World):
             self.create_entrance(region_ocean, region_wormwood_creek)
             region_bowhole = self.create_region_with_locations(region_name="Bowhole")
             region_bowhole.add_event(location_name="Boss: Gadrongo", item_name="Defeated Gadrongo", rule=Has("Boss Key: Gadrongo"))
-            self.create_entrance(region_wormwood_creek, region_bowhole, HasAll("Defeated Master of Nu'un", "Defeated Lleviathan", "Defeated Garth Goyle", "Defeated Tyrantula", "Defeated Grand Lizzier", "Defeated Larstastnaras", "Defeated Dreadmaster"))
+            self.create_entrance(region_wormwood_creek, region_bowhole,
+                                 HasAll("Defeated Master of Nu'un", "Defeated Lleviathan", "Defeated Garth Goyle", "Defeated Tyrantula", "Defeated Grand Lizzier", "Defeated Larstastnaras", "Defeated Dreadmaster"))
 
             region_upover = self.create_region_with_locations(region_name="Upover")
             self.create_entrance(region_wormwood_creek, region_upover, Has("Defeated Gadrongo"))
@@ -273,6 +279,7 @@ class DragonQuestIX(World):
 
     def generate_output(self, output_directory: str) -> None:
         patch = DQIXPatch(path=os.path.join(output_directory, self.multiworld.get_out_file_name_base(self.player) + DQIXPatch.patch_file_ending), player=self.player, player_name=self.player_name, world=self)
+        patch.red_chest_data = self.generate_red_chest_data()
         patch.write(os.path.join(output_directory, f"{self.multiworld.get_out_file_name_base(self.player)}{patch.patch_file_ending}"))
 
     def get_completion_condition(self) -> Rule:
@@ -295,3 +302,22 @@ class DragonQuestIX(World):
             self.set_rule(spot=self.get_location("The Plumbed Depths - B2 (graves)"), rule=HasAny("Ultimate Key", "Magic Key"))
             if self.options.end_boss.value == EndBoss.option_corvus:
                 self.set_rule(spot=self.get_location("The Magmaroo - Greygnarl's Lair"), rule=Has("Defeated Goreham-Hogg (I)"))
+
+    def generate_red_chest_data(self) -> dict[int, dict[str, int]]:
+        data = {}
+        chest_locations = [loc for loc in self.multiworld.get_filled_locations(self.player) if loc.address is not None and loc.address >= 1000000]
+        for location in chest_locations:
+            item_type = InventoryHelper.determine_item_type(location.item.code)
+            if item_type is None or item_type in [ItemType.BOSS_KEY, ItemType.EXPERIENCE]:
+                content_type = LootType.NOTHING
+            elif item_type == ItemType.GOLD:
+                content_type = LootType.GOLD
+            else:
+                content_type = LootType.ITEM
+
+            data[location.address] = {
+                "item_id": location.item.code,
+                "content_type": content_type,
+            }
+
+        return data

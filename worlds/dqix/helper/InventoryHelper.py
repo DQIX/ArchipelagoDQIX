@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from worlds.dqix.Constants import DQIXConstants
 from worlds.dqix.Items import ItemType, DQIXItems
@@ -27,8 +27,10 @@ class InventoryHelper(BaseHelper):
         self.dqix_client = dqix_client
 
     @staticmethod
-    def determine_item_type(item_id: int):
-        if 12000 <= item_id < 22000:
+    def determine_item_type(item_id: Optional[int]):
+        if item_id is None:
+            return None
+        elif 12000 <= item_id < 22000:
             return ItemType.EQUIPMENT
         elif 22000 <= item_id < 23000:
             return ItemType.IMPORTANT_ITEM if item_id in DQIXItems.IMPORTANT_ITEM_IDS else ItemType.COMMON_ITEM

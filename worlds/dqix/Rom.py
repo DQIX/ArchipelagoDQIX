@@ -22,6 +22,7 @@ class DQIXPatch(APAutoPatchInterface):
     def __init__(self, path: str, player=None, player_name="", world=None):
         self.world: "DragonQuestIX" = world
         self.files: dict[str, bytes] = {}
+        self.red_chest_data: dict[int, dict[str, int]] = {}
         super().__init__(path, player, player_name, "")
 
     def write_contents(self, opened_zipfile: ZipFile) -> None:
@@ -60,6 +61,7 @@ class PatchMethods:
             skill_patch.write_patch(patch, opened_zipfile)
 
         procedures.append("loot_patch")
+        loot_patch.write_patch(patch, opened_zipfile)
 
         opened_zipfile.writestr("procedures.txt", "\n".join(procedures))
 

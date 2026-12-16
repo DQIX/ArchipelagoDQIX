@@ -1,6 +1,6 @@
 from enum import IntEnum
 
-from ..game.Instruction import Instruction
+from ...game.Instruction import Instruction
 
 
 class LootContainerType(IntEnum):
@@ -33,7 +33,7 @@ class LootContainer(Instruction):
         return int.from_bytes(self.parameter_values[0], "little") & 0xFFFF
 
     def set_item_or_rank(self, item_or_rank: int):
-        current = int.from_bytes(self.parameter_values[0], "little") & 0xFFFF
+        current = int.from_bytes(self.parameter_values[0], "little")
         # Clear old bytes for the value, then set the new one (same as in get_item_or_rank)
         updated = (current & ~0xFFFF) | (item_or_rank & 0xFFFF)
 
@@ -74,3 +74,11 @@ class LootContainer(Instruction):
         instruction.parameter_values = self.parameter_values
 
         return instruction
+
+    def to_dict(self):
+        return {
+            "id": self.get_id(),
+            "loot_type": self.get_loot_type(),
+            "item_or_rank": self.get_item_or_rank(),
+            "container_type": self.get_container_type()
+        }
