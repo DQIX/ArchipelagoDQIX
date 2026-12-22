@@ -1,4 +1,5 @@
 import json
+import logging
 import zipfile
 from typing import TYPE_CHECKING
 
@@ -27,12 +28,14 @@ def patch_red_chests(rom: Rom, data: dict[str, dict[str, int]]):
     archive = Narc.from_bytes(archive_data)
 
     for file_name, file_id in archive.filename_id_map.items():
+        logging.warning(f"Parsing file {file_name}")
         script_table = NitroScript.from_bytes(archive.files[file_id])
         updated_instructions = []
         for instruction in script_table.instructions:
             if instruction.opcode == '6700':
                 chest = LootContainer(instruction)
                 if chest.get_container_type() == LootContainerType.RED_CHEST:
+                    logging.warning(f"-- Contains red chest with ID of {chest.get_id()} and default contents {chest.get_item_or_rank()} of type {chest.get_loot_type()}")
                     chest_data: dict[str, int] = data[str(1000000 + chest.get_id())]
                     chest.set_item_or_rank(chest_data["item_id"])
                     chest.set_loot_type(chest_data["content_type"])
