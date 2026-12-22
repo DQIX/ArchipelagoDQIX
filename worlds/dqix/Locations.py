@@ -19,7 +19,8 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Angel Falls - Erinn's house": 1107,
         "Angel Falls - well": 1108,
         "Angel Falls - mayor's house L2": 1109,
-        "Angel Falls - Erinn's house L2": 1110
+        "Angel Falls - Erinn's house L2": 1110,
+        "Mountain Pass | Red Chest": 1000150,
     },
     "Chests": {
         "Observatory - L1 (Prologue) | Red Chest 1": 1000003,
@@ -29,130 +30,6 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Observatory - Exterior (Prologue) | Red Chest 1": 1000000,
         "Observatory - Exterior (Prologue) | Red Chest 2": 1000001,
         "Observatory - Exterior (Prologue) | Red Chest 3": 1000002,
-        "Mountain Pass | Red Chest": 1000150,
-        "The Hexagon - L1 | Red Chest": 1000007,
-        "The Hexagon - B2 | Red Chest 1": 1000008,
-        "The Hexagon - B2 | Red Chest 2": 1000009,
-        "The Hexagon - B1 | Red Chest 1": 1000010,
-        "The Hexagon - B1 | Red Chest 2": 1000161,
-        "Stornway - Exterior | Red Chest": 1000011,
-        "Stornway - Weapon Shop | Red Chest": 1000151,
-        "Stornway - Well | Red Chest": 1000012,
-        "Stornway - Basement | Red Chest": 1000113,
-        "Stornway Castle - B1 | Red Chest 1": 1000013,
-        "Stornway Castle - B1 | Red Chest 2": 1000014,
-        "Zere | Red Chest": 1000206,
-        "Brigadoom | Red Chest": 1000018,
-        "Brigadoom - B1 | Red Chest 1": 1000019,
-        "Brigadoom - B1 | Red Chest 2": 1000020,
-        "Brigadoom - B1 | Red Chest 3": 1000152,
-        "Brigadoom - L1 | Red Chest": 1000021,
-        "Stornway Castle - L3 | Red Chest 1": 1000015,
-        "Stornway Castle - L3 | Red Chest 2": 1000017,
-        "Coffinwell | Red Chest": 1000022,
-        "Quarantomb - L1 | Red Chest 1": 1000023,
-        "Quarantomb - L1 | Red Chest 2": 1000205,
-        "Quarantomb - L1 | Red Chest 3": 1000145,
-        "Observatory - L2 (After Attack) | Red Chest 1": 1000029,
-        "Observatory - L2 (After Attack) | Red Chest 2": 1000030,
-        "Observatory - L1 (After Attack) | Red Chest 1": 1000027,
-        "Observatory - L1 (After Attack) | Red Chest 2": 1000028,
-        "Observatory - Exterior (After Attack) | Red Chest 1": 1000024,
-        "Observatory - Exterior (After Attack) | Red Chest 2": 1000025,
-        "Observatory - Exterior (After Attack) | Red Chest 3": 1000026,
-        "Tower of Trades - L3 | Red Chest": 1000031,
-        "Tower of Trades - L4 | Red Chest 1": 1000032,
-        "Tower of Trades - L4 | Red Chest 2": 1000129,
-        "Tower of Trades - L5 | Red Chest": 1000033,
-        "Tower of Trades - L7 | Red Chest 1": 1000154,
-        "Tower of Trades - L7 | Red Chest 2": 1000155,
-        "Porth Llaffan | Red Chest": 1000159,
-        "Tywll Cave - Exterior 01 | Red Chest": 1000204,
-        "Tywll Cave - L1 - Interior - Lv 1-01 | Red Chest": 1000037,
-        "Tywll Cave - L1 - Interior - Lv 1-02 | Red Chest 1": 1000038,
-        "Tywll Cave - L1 - Interior - Lv 1-02 | Red Chest 2": 1000114,
-        "Tywll Cave - L2 | Red Chest 1": 1000039,
-        "Tywll Cave - L2 | Red Chest 2": 1000122,
-        "Tywll Cave - L2 | Red Chest 3": 1000123,
-        "Tywll Cave - Exterior 02 | Red Chest": 1000040,
-        "Slurry Quay | Red Chest 1": 1000041,
-        "Slurry Quay | Red Chest 2": 1000042,
-        "Dourbridge | Red Chest 1": 1000043,
-        "Dourbridge | Red Chest 2": 1000044,
-        "Dourbridge | Red Chest 3": 1000045,
-        "Dourbridge | Red Chest 4": 1000046,
-        "Dourbridge | Red Chest 5": 1000047,
-        "Dourbridge | Red Chest 6": 1000048,
-        "Dourbridge | Red Chest 7": 1000120,
-        "Heights of Loneliness - L1 | Red Chest": 1000136,
-        "Heights of Loneliness - L2 | Red Chest": 1000049,
-        "Heights of Loneliness - L3 | Red Chest 1": 1000050,
-        "Heights of Loneliness - L3 | Red Chest 2": 1000124,
-        "Bloomingdale - Marion's House Lv 2 | Red Chest 1": 1000051,
-        "Bloomingdale - Marion's House Lv 2 | Red Chest 2": 1000052,
-        "Bloomingdale - Marion's House Lv 2 | Red Chest 3": 1000203,
-        "Bloomingdale - Haunted House B1 | Red Chest": 1000153,
-        "Bloomingdale - Well | Red Chest": 1000053,
-        "The Bad Cave - L1 | Red Chest": 1000056,
-        "The Bad Cave - B1 | Red Chest 1": 1000057,
-        "The Bad Cave - B1 | Red Chest 2": 1000125,
-        "Ship - Hold | Red Chest 1": 1000054,
-        "Ship - Hold | Red Chest 2": 1000055,
-        "Mirage Mahal - L3 | Red Chest": 1000058,
-        "The Plumbed Depths - B1 - Interior - B1-B | Red Chest": 1000202,
-        "The Plumbed Depths - B2 - Interior - B2 | Red Chest 1": 1000059,
-        "The Plumbed Depths - B2 - Interior - B2 | Red Chest 2": 1000126,
-        "The Plumbed Depths - B1 - Interior - B1 Dungeon | Red Chest": 1000160,
-        "The Plumbed Depths - B2 - Interior - B2 Graves | Red Chest": 1000121,
-        "Gerzuun - Exterior | Red Chest 1": 1000116,
-        "Gerzuun - Exterior | Red Chest 2": 1000162,
-        "Gerzuun - B1 | Red Chest 1": 1000060,
-        "Gerzuun - B1 | Red Chest 2": 1000061,
-        "Gerzuun - B1 | Red Chest 3": 1000158,
-        "Gerzuun - Yurt B | Red Chest": 1000117,
-        "Swinedimples Academy - L1 - School Hall | Red Chest": 1000146,
-        "Swinedimples Academy - L1 - Main Building Lv 1 | Red Chest": 1000112,
-        "Swinedimples - The Old School, B1 | Red Chest 1": 1000201,
-        "Swinedimples - The Old School, B1 | Red Chest 2": 1000147,
-        "Swinedimples - The Old School, B2 | Red Chest": 1000062,
-        "Wormwood Creek - Inn | Red Chest": 1000063,
-        "Wormwood Creek - Weapon & Armour Shop | Red Chest 1": 1000156,
-        "Wormwood Creek - Weapon & Armour Shop | Red Chest 2": 1000157,
-        "Eastern Wormwood - Cave | Red Chest": 1000064,
-        "The Bowhole - B1 | Red Chest 1": 1000065,
-        "The Bowhole - B1 | Red Chest 2": 1000066,
-        "The Bowhole - B1 | Red Chest 3": 1000067,
-        "The Bowhole - B2 | Red Chest 1": 1000068,
-        "The Bowhole - B2 | Red Chest 2": 1000069,
-        "The Bowhole - B3 | Red Chest": 1000070,
-        "Upover | Red Chest": 1000071,
-        "The Magmaroo - L2 | Red Chest 1": 1000072,
-        "The Magmaroo - L2 | Red Chest 2": 1000127,
-        "The Magmaroo - L2 | Red Chest 3": 1000148,
-        "The Magmaroo - L3 | Red Chest": 1000073,
-        "The Magmaroo - L4 | Red Chest": 1000074,
-        "The Magmaroo - L5 | Red Chest": 1000128,
-        "Greygnarl's Lair | Red Chest 1": 1000075,
-        "Greygnarl's Lair | Red Chest 2": 1000076,
-        "Greygnarl's Lair | Red Chest 3": 1000077,
-        "Greygnarl's Lair | Red Chest 4": 1000078,
-        "Greygnarl's Lair | Red Chest 5": 1000079,
-        "Greygnarl's Lair | Red Chest 6": 1000080,
-        "Greygnarl's Lair | Red Chest 7": 1000081,
-        "Western Temple | Red Chest": 1000085,
-#         "Realm of the Almighty | Red Chest": 1000084,
-        "Gittingham Palace | Red Chest 1": 1000119,
-        "Gittingham Palace | Red Chest 2": 1000149,
-        "Gittingham Palace - L1 East | Red Chest 1": 1000086,
-        "Gittingham Palace - L1 East | Red Chest 2": 1000087,
-        "Gittingham Palace - L1 North | Red Chest 1": 1000200,
-        "Gittingham Palace - L1 North | Red Chest 2": 1000088,
-        "Gittingham Palace - L1 North | Red Chest 3": 1000089,
-        "Gittingham Palace - L1 | Red Chest 1": 1000090,
-        "Gittingham Palace - L1 | Red Chest 2": 1000115,
-        "Gittingham Palace - L3 | Red Chest": 1000163,
-        "Oubliette - B2 | Red Chest 1": 1000091,
-        "Oubliette - B2 | Red Chest 2": 1000092,
         "Realm of the Mighty - Exterior 1 | Red Chest 1": 1000093,
         "Realm of the Mighty - Exterior 1 | Red Chest 2": 1000130,
         "Realm of the Mighty - Exterior 1 | Red Chest 3": 1000131,
@@ -165,14 +42,19 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Realm of the Mighty - L5 | Red Chest": 1000098,
         "Realm of the Mighty - L6 | Red Chest": 1000099,
         "Realm of the Mighty - L9 | Red Chest": 1000100,
-        "Palace of the Mighty | Red Chest": 1000101
+        # "Western Temple | Red Chest": 1000085,
+        #         "Realm of the Almighty | Red Chest": 1000084,
     },
     "Hexagon": {
         "The Hexagon - entrance": 7100,
         "The Hexagon - L1": 7101,
         "The Hexagon - B1": 7102,
         "The Hexagon - B2": 7103,
-        "The Hexagon - B1 (upper)": 7104
+        "The Hexagon - B1 (upper)": 7104,
+        "The Hexagon - L1 | Red Chest": 1000007,
+        "The Hexagon - B2 | Red Chest 1": 1000008,
+        "The Hexagon - B2 | Red Chest 2": 1000009,
+        "The Hexagon - B1 | Red Chest": 1000010
     },
     "Stornway": {
         "Stornway - church": 109,
@@ -184,6 +66,13 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Stornway - armour shop": 107,
         "Stornway - item shop": 108,
         "Stornway - well": 110,
+        "The Hexagon - B1 (via Stornway) | Red Chest": 1000161,
+        "Stornway - Exterior | Red Chest": 1000011,
+        "Stornway - Weapon Shop | Red Chest": 1000151,
+        "Stornway - Well | Red Chest": 1000012,
+        "Stornway - Basement | Red Chest": 1000113,
+        "Stornway Castle - B1 | Red Chest 1": 1000013,
+        "Stornway Castle - B1 | Red Chest 2": 1000014,
         "Stornway Castle - L1": 114,
         "Stornway Castle - B1 (SW Tower)": 115,
         "Stornway Castle - B1 (NW Tower)": 116,
@@ -194,6 +83,8 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Stornway Castle - Treasury": 121,
         "Stornway Castle - well": 123,
         "Stornway Castle - outside": 198,
+        "Stornway Castle - Treasury | Red Chest 1": 1000015,
+        "Stornway Castle - Treasury | Red Chest 2": 1000017,
         "Quester's Rest - Lobby 1": 50101,
         "Quester's Rest - Lounge 1": 50102
     },
@@ -205,7 +96,8 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Zere - house": 1204,
         "Zere - house (cave)": 1205,
         "Zere - underground": 1206,
-        "Zere - well": 1207
+        "Zere - well": 1207,
+        "Zere | Red Chest": 1000206
     },
     "Brigadoom": {
         "Brigadoom - entrance": 7301,
@@ -214,7 +106,12 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Brigadoom - Eastern Tower": 7304,
         "Brigadoom - Western Tower": 7305,
         "Brigadoom - L2 (throne room)": 7306,
-        "Brigadoom - L1 (princess's room)": 7307
+        "Brigadoom - L1 (princess's room)": 7307,
+        "Brigadoom | Red Chest": 1000018,
+        "Brigadoom - B1 | Red Chest 1": 1000019,
+        "Brigadoom - B1 | Red Chest 2": 1000020,
+        "Brigadoom - B1 | Red Chest 3": 1000152,
+        "Brigadoom - L1 | Red Chest": 1000021
     },
     "Coffinwell": {
         "Coffinwell - church": 1307,
@@ -230,13 +127,17 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Coffinwell - mayor's house L2": 1310,
         "Coffinwell - Phlegming's house": 1311,
         "Coffinwell - Phlegming's lab": 1312,
-        "Coffinwell - well": 1313
+        "Coffinwell - well": 1313,
+        "Coffinwell | Red Chest": 1000022
     },
     "Quarantomb": {
         "Quarantomb - entrance": 7400,
         "Quarantomb - L1": 7401,
         "Quarantomb - L1 (inside)": 7402,
-        "Quarantomb - B1": 7403
+        "Quarantomb - B1": 7403,
+        "Quarantomb - L1 | Red Chest 1": 1000023,
+        "Quarantomb - L1 | Red Chest 2": 1000205,
+        "Quarantomb - L1 | Red Chest 3": 1000145,
     },
     "Alltrades Abbey": {
         "Alltrades Abbey - church": 4201,
@@ -252,7 +153,13 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Tower of Trades - L5": 9005,
         "Tower of Trades - L6": 9006,
         "Tower of Trades - L7": 9007,
-        "Tower of Trades - ???": 9008
+        "Tower of Trades - ???": 9008,
+        "Tower of Trades - L3 | Red Chest": 1000031,
+        "Tower of Trades - L4 | Red Chest 1": 1000032,
+        "Tower of Trades - L4 | Red Chest 2": 1000129,
+        "Tower of Trades - L5 | Red Chest": 1000033,
+        "Tower of Trades - L7 | Red Chest 1": 1000154,
+        "Tower of Trades - L7 | Red Chest 2": 1000155
     },
     "Porth Llaffan": {
         "Porth Llaffan - church": 1506,
@@ -261,18 +168,29 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Porth Llaffan - Jona's house": 1502,
         "Porth Llaffan - item shop": 1503,
         "Porth Llaffan - weapon/armour shop": 1504,
-        "Porth Llaffan - mayor's house": 1505
+        "Porth Llaffan - mayor's house": 1505,
+        "Porth Llaffan | Red Chest": 1000159
     },
     "Tywll Cave": {
         "Tywll Cave": 7601,
         "Tywll Cave - L1": 7602,
         "Tywll Cave - L1 (cave)": 7603,
         "Tywll Cave - L2": 7604,
-        "Tywll Cave - L2 (part 2)": 7605
+        "Tywll Cave - L2 (part 2)": 7605,
+        "Tywll Cave - Exterior 01 | Red Chest": 1000204,
+        "Tywll Cave - L1 - Interior - Lv 1-01 | Red Chest": 1000037,
+        "Tywll Cave - L1 - Interior - Lv 1-02 | Red Chest 1": 1000038,
+        "Tywll Cave - L1 - Interior - Lv 1-02 | Red Chest 2": 1000114,
+        "Tywll Cave - L2 | Red Chest 1": 1000039,
+        "Tywll Cave - L2 | Red Chest 2": 1000122,
+        "Tywll Cave - L2 | Red Chest 3": 1000123,
+        "Tywll Cave - Exterior 02 | Red Chest": 1000040,
     },
     "Slurry Quay": {
         "Slurry Quay - church": 5801,
-        "Slurry Quay": 5800
+        "Slurry Quay": 5800,
+        "Slurry Quay | Red Chest 1": 1000041,
+        "Slurry Quay | Red Chest 2": 1000042
     },
     "Dourbridge": {
         "Dourbridge": 1800,
@@ -283,7 +201,14 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Dourbridge - item shop": 1805,
         "Dourbridge - inn": 1806,
         "Dourbridge - tent": 1807,
-        "Dourbridge - secret shop": 1808
+        "Dourbridge - secret shop": 1808,
+        "Dourbridge | Red Chest 1": 1000043,
+        "Dourbridge | Red Chest 2": 1000044,
+        "Dourbridge | Red Chest 3": 1000045,
+        "Dourbridge | Red Chest 4": 1000046,
+        "Dourbridge | Red Chest 5": 1000047,
+        "Dourbridge | Red Chest 6": 1000048,
+        "Dourbridge | Red Chest 7": 1000120
     },
     "Heights of Loneliness": {
         "Heights of Loneliness - entrance": 7700,
@@ -294,7 +219,11 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Heights of Loneliness - L5": 7705,
         "Heights of Loneliness - L6": 7706,
         "Heights of Loneliness - L7": 7707,
-        "Heights of Loneliness - L7 (outside)": 7709
+        "Heights of Loneliness - L7 (outside)": 7709,
+        "Heights of Loneliness - L1 | Red Chest": 1000136,
+        "Heights of Loneliness - L2 | Red Chest": 1000049,
+        "Heights of Loneliness - L3 | Red Chest 1": 1000050,
+        "Heights of Loneliness - L3 | Red Chest 2": 1000124
     },
     "Zere Rocks": {
         "Zere Rocks - entrance": 1700,
@@ -315,7 +244,12 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Bloomingdale - inn": 1909,
         "Bloomingdale - inn L2": 1910,
         "Bloomingdale - inn B1": 1911,
-        "Bloomingdale - well": 1914
+        "Bloomingdale - well": 1914,
+        "Bloomingdale - Marion's House Lv 2 | Red Chest 1": 1000051,
+        "Bloomingdale - Marion's House Lv 2 | Red Chest 2": 1000052,
+        "Bloomingdale - Marion's House Lv 2 | Red Chest 3": 1000203,
+        "Bloomingdale - Haunted House B1 | Red Chest": 1000153,
+        "Bloomingdale - Well | Red Chest": 1000053
     },
     "Bad Cave": {
         "The Bad Cave - Entrance": 7900,
@@ -323,7 +257,10 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "The Bad Cave - L1 (hideout)": 7902,
         "The Bad Cave - L1 (part 2)": 7903,
         "The Bad Cave - B1": 7904,
-        "The Bad Cave - B2": 7905
+        "The Bad Cave - B2": 7905,
+        "The Bad Cave - L1 | Red Chest": 1000056,
+        "The Bad Cave - B1 | Red Chest 1": 1000057,
+        "The Bad Cave - B1 | Red Chest 2": 1000125
     },
     "Ocean": {
         "On the Sea": 10000
@@ -332,7 +269,9 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Ship - Deck": 5900,
         "Ship - Captain's Cabin": 5901,
         "Ship - Passenger Cabin": 5902,
-        "Ship - Hold": 5903
+        "Ship - Hold": 5903,
+        "Ship - Hold | Red Chest 1": 1000054,
+        "Ship - Hold | Red Chest 2": 1000055
     },
     "Gleeba": {
         "Gleeba - church": 216,
@@ -349,7 +288,8 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Gleeba - guard post": 213,
         "Gleeba - guard post L2": 214,
         "Mirage Mahal - well": 215,
-        "Gleeba - dance hall": 219
+        "Gleeba - dance hall": 219,
+        "Mirage Mahal - L3 | Red Chest": 1000058
     },
     "Plumbed Depths": {
         "The Plumbed Depths - B1": 7802,
@@ -358,7 +298,12 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "The Plumbed Depths - B2": 7805,
         "The Plumbed Depths - B3": 7806,
         "The Plumbed Depths - B1 (dungeon)": 7807,
-        "The Plumbed Depths - B2 (graves)": 7808
+        "The Plumbed Depths - B2 (graves)": 7808,
+        "The Plumbed Depths - B1 - Interior - B1-B | Red Chest": 1000202,
+        "The Plumbed Depths - B2 - Interior - B2 | Red Chest 1": 1000059,
+        "The Plumbed Depths - B2 - Interior - B2 | Red Chest 2": 1000126,
+        "The Plumbed Depths - B1 - Interior - B1 Dungeon | Red Chest": 1000160,
+        "The Plumbed Depths - B2 - Interior - B2 Graves | Red Chest": 1000121
     },
     "Batsureg": {
         "Batsureg - church": 2005,
@@ -381,7 +326,13 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Gerzuun - well": 8205,
         "Gerzuun - tent C": 8206,
         "Gerzuun - Underground Passage": 8207,
-        "Gerzuun - Underground Spring": 8208
+        "Gerzuun - Underground Spring": 8208,
+        "Gerzuun - Exterior | Red Chest 1": 1000116,
+        "Gerzuun - Exterior | Red Chest 2": 1000162,
+        "Gerzuun - B1 | Red Chest 1": 1000060,
+        "Gerzuun - B1 | Red Chest 2": 1000061,
+        "Gerzuun - B1 | Red Chest 3": 1000158,
+        "Gerzuun - Yurt B | Red Chest": 1000117
     },
     "Swinedimpels Academy": {
         "Swinedimples Academy - church": 2104,
@@ -393,12 +344,17 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Swinedimples Academy - L3": 2106,
         "Swinedimples Academy - Dorm. L1": 2107,
         "Swinedimples Academy - Dorm. L2": 2108,
-        "Swinedimples Academy - Dorm. L3": 2109
+        "Swinedimples Academy - Dorm. L3": 2109,
+        "Swinedimples Academy - L1 - School Hall | Red Chest": 1000146,
+        "Swinedimples Academy - L1 - Main Building Lv 1 | Red Chest": 1000112
     },
     "Old School": {
         "Swinedimples - The Old School, B1": 8301,
         "Swinedimples - The Old School, B2": 8302,
-        "Swinedimples - The Old School, B2 (classroom)": 8303
+        "Swinedimples - The Old School, B2 (classroom)": 8303,
+        "Swinedimples - The Old School, B1 | Red Chest 1": 1000201,
+        "Swinedimples - The Old School, B1 | Red Chest 2": 1000147,
+        "Swinedimples - The Old School, B2 | Red Chest": 1000062
     },
     "Wormwood Creek": {
         "Wormwood Creek - church": 2205,
@@ -406,7 +362,11 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Wormwood Creek - inn": 2201,
         "Wormwood Creek - weapon/armour shop": 2202,
         "Wormwood Creek - item shop": 2203,
-        "Wormwood Creek - house": 2204
+        "Wormwood Creek - house": 2204,
+        "Wormwood Creek - Inn | Red Chest": 1000063,
+        "Wormwood Creek - Weapon & Armour Shop | Red Chest 1": 1000156,
+        "Wormwood Creek - Weapon & Armour Shop | Red Chest 2": 1000157,
+        "Eastern Wormwood - Cave | Red Chest": 1000064
     },
     "Bowhole": {
         "The Bowhole - entrance": 8400,
@@ -415,7 +375,13 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "The Bowhole - L1 (side room)": 8403,
         "The Bowhole - B2": 8404,
         "The Bowhole - B3": 8405,
-        "The Bowhole - B4": 8406
+        "The Bowhole - B4": 8406,
+        "The Bowhole - B1 | Red Chest 1": 1000065,
+        "The Bowhole - B1 | Red Chest 2": 1000066,
+        "The Bowhole - B1 | Red Chest 3": 1000067,
+        "The Bowhole - B2 | Red Chest 1": 1000068,
+        "The Bowhole - B2 | Red Chest 2": 1000069,
+        "The Bowhole - B3 | Red Chest": 1000070
     },
     "Upover": {
         "Upover - church": 2309,
@@ -429,7 +395,8 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Upover - armour shop": 2307,
         "Upover - mayor's house": 2308,
         "Upover - underground passage": 2310,
-        "Upover - cave": 2311
+        "Upover - cave": 2311,
+        "Upover | Red Chest": 1000071
     },
     "Magmaroo": {
         "The Magmaroo - L1": 8602,
@@ -443,7 +410,20 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "The Magmaroo - L5 (outside)": 8610,
         "The Magmaroo - L6": 8611,
         "The Magmaroo - Summit": 8612,
-        "The Magmaroo - Greygnarl's Lair": 8613
+        "The Magmaroo - Greygnarl's Lair": 8613,
+        "The Magmaroo - L2 | Red Chest 1": 1000072,
+        "The Magmaroo - L2 | Red Chest 2": 1000127,
+        "The Magmaroo - L2 | Red Chest 3": 1000148,
+        "The Magmaroo - L3 | Red Chest": 1000073,
+        "The Magmaroo - L4 | Red Chest": 1000074,
+        "The Magmaroo - L5 | Red Chest": 1000128,
+        "Greygnarl's Lair | Red Chest 1": 1000075,
+        "Greygnarl's Lair | Red Chest 2": 1000076,
+        "Greygnarl's Lair | Red Chest 3": 1000077,
+        "Greygnarl's Lair | Red Chest 4": 1000078,
+        "Greygnarl's Lair | Red Chest 5": 1000079,
+        "Greygnarl's Lair | Red Chest 6": 1000080,
+        "Greygnarl's Lair | Red Chest 7": 1000081
     },
     "Goretress": {
         "Gortress": 5700,
@@ -464,7 +444,17 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Gittingham Palace - L2 North": 405,
         "Gittingham Palace - L2": 407,
         "Gittingham Palace - L3": 408,
-        "Gittingham Palace - L4": 409
+        "Gittingham Palace - L4": 409,
+        "Gittingham Palace | Red Chest 1": 1000119,
+        "Gittingham Palace | Red Chest 2": 1000149,
+        "Gittingham Palace - L1 East | Red Chest 1": 1000086,
+        "Gittingham Palace - L1 East | Red Chest 2": 1000087,
+        "Gittingham Palace - L1 North | Red Chest 1": 1000200,
+        "Gittingham Palace - L1 North | Red Chest 2": 1000088,
+        "Gittingham Palace - L1 North | Red Chest 3": 1000089,
+        "Gittingham Palace - L1 | Red Chest 1": 1000090,
+        "Gittingham Palace - L1 | Red Chest 2": 1000115,
+        "Gittingham Palace - L3 | Red Chest": 1000163
     },
     "Oubliette": {
         "Oubliette - B1": 8701,
@@ -472,7 +462,9 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Oubliette - B3": 8703,
         "Oubliette - B4": 8704,
         "Oubliette - B5": 8705,
-        "Oubliette - B6": 8706
+        "Oubliette - B6": 8706,
+        "Oubliette - B2 | Red Chest 1": 1000091,
+        "Oubliette - B2 | Red Chest 2": 1000092
     },
     "Realm of the Mighty - Initial": {
         "Realm of the Mighty - entrance": 4400,
@@ -503,16 +495,24 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
     },
     "Realm of the Mighty - After Goresby-Purrvis": {
         "Palace of the Mighty, L1": 4423,
-        "Palace of the Mighty, L2": 4424
+        "Palace of the Mighty, L2": 4424,
+        "Palace of the Mighty | Red Chest": 1000101
     },
-    "Observatory": {
+    "Observatory (after attack)": {
         "Observatory (after attack) - church": 4506,
         "Observatory (after attack) L1-L2": 4501,
         "Observatory (after attack) L3": 4503,
         "Observatory (after attack) L4": 4504,
         "Observatory (after attack) L1": 4505,
         "Observatory (after attack) L2": 4507,
-        "Observatory (after attack) L3 (interior)": 4509
+        "Observatory (after attack) L3 (interior)": 4509,
+        "Observatory - L2 (After Attack) | Red Chest 1": 1000029,
+        "Observatory - L2 (After Attack) | Red Chest 2": 1000030,
+        "Observatory - L1 (After Attack) | Red Chest 1": 1000027,
+        "Observatory - L1 (After Attack) | Red Chest 2": 1000028,
+        "Observatory - Exterior (After Attack) | Red Chest 1": 1000024,
+        "Observatory - Exterior (After Attack) | Red Chest 2": 1000025,
+        "Observatory - Exterior (After Attack) | Red Chest 3": 1000026
     }
 }
 

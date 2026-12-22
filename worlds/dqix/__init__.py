@@ -126,7 +126,7 @@ class DragonQuestIX(World):
         region_quarantomb.add_event(location_name="Boss: Ragin' Contagion", item_name="Defeated Ragin' Contagion", rule=Has("Boss Key: Ragin' Contagion"))
         self.create_entrance(region_coffinwell, region_quarantomb)
 
-        region_observatory = self.create_region_with_locations(region_name="Observatory")
+        region_observatory = self.create_region_with_locations(region_name="Observatory (after attack)")
         self.create_entrance(region_coffinwell, region_observatory, Has("Defeated Ragin' Contagion"))
 
         region_alltrades_abbey = self.create_region_with_locations(region_name="Alltrades Abbey")

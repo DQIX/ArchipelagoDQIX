@@ -34,7 +34,7 @@ class TestBossCorvus(EndBossHelper):
     BOSS_REQUIREMENTS = [
         {"bosses": ["Hexagoon"], "regions": ["Stornway", "Zere", "Brigadoom"]},
         {"bosses": ["Wight Knight", "Morag"], "regions": ["Coffinwell", "Quarantomb"]},
-        {"bosses": ["Ragin' Contagion"], "regions": ['Observatory', 'Alltrades Abbey', 'Tower of Trades', 'Porth Llaffan', "Tywll Cave"]},
+        {"bosses": ["Ragin' Contagion"], "regions": ['Observatory (after attack)', 'Alltrades Abbey', 'Tower of Trades', 'Porth Llaffan', "Tywll Cave"]},
         {"bosses": ["Lleviathan"], "regions": ["Slurry Quay", "Dourbridge", "Heights of Loneliness", "Zere Rocks", "Bloomingdale", "Bad Cave"]},
         {"bosses": ["Tyrantula"], "regions": ["Ocean", "Gleeba"]},
         {"bosses": ["Master of Nu'un", "Lleviathan", "Garth Goyle", "Tyrantula", "Grand Lizzier", "Larstastnaras", "Dreadmaster", "Gadrongo"], "regions": ["Upover"]},
@@ -55,7 +55,7 @@ class TestBossGreygnarl(EndBossHelper):
     BOSS_REQUIREMENTS = [
         {"bosses": ["Hexagoon"], "regions": ["Stornway", "Zere", "Brigadoom"]},
         {"bosses": ["Wight Knight", "Morag"], "regions": ["Coffinwell", "Quarantomb"]},
-        {"bosses": ["Ragin' Contagion"], "regions": ['Observatory', 'Alltrades Abbey', 'Tower of Trades', 'Porth Llaffan', "Tywll Cave"]},
+        {"bosses": ["Ragin' Contagion"], "regions": ['Observatory (after attack)', 'Alltrades Abbey', 'Tower of Trades', 'Porth Llaffan', "Tywll Cave"]},
         {"bosses": ["Lleviathan"], "regions": ["Slurry Quay", "Dourbridge", "Heights of Loneliness", "Zere Rocks", "Bloomingdale", "Bad Cave"]},
         {"bosses": ["Tyrantula"], "regions": ["Ocean", "Gleeba"]},
         {"bosses": ["Master of Nu'un", "Lleviathan", "Garth Goyle", "Tyrantula", "Grand Lizzier", "Larstastnaras", "Dreadmaster", "Gadrongo"], "regions": ["Upover"]}
@@ -70,5 +70,5 @@ class TestBossMasterOfNuun(EndBossHelper):
     BOSS_REQUIREMENTS = [
         {"bosses": ["Hexagoon"], "regions": ["Stornway", "Zere", "Brigadoom"]},
         {"bosses": ["Wight Knight", "Morag"], "regions": ["Coffinwell", "Quarantomb"]},
-        {"bosses": ["Ragin' Contagion"], "regions": ['Observatory', 'Alltrades Abbey', 'Tower of Trades']}
+        {"bosses": ["Ragin' Contagion"], "regions": ['Observatory (after attack)', 'Alltrades Abbey', 'Tower of Trades']}
     ]
