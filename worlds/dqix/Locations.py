@@ -23,13 +23,6 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Mountain Pass | Red Chest": 1000150,
     },
     "Chests": {
-        "Observatory - L1 (Prologue) | Red Chest 1": 1000003,
-        "Observatory - L1 (Prologue) | Red Chest 2": 1000004,
-        "Observatory - L2 (Prologue) | Red Chest 1": 1000005,
-        "Observatory - L2 (Prologue) | Red Chest 2": 1000006,
-        "Observatory - Exterior (Prologue) | Red Chest 1": 1000000,
-        "Observatory - Exterior (Prologue) | Red Chest 2": 1000001,
-        "Observatory - Exterior (Prologue) | Red Chest 3": 1000002,
         "Realm of the Mighty - Exterior 1 | Red Chest 1": 1000093,
         "Realm of the Mighty - Exterior 1 | Red Chest 2": 1000130,
         "Realm of the Mighty - Exterior 1 | Red Chest 3": 1000131,
@@ -41,9 +34,7 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Realm of the Mighty - L3 | Red Chest": 1000097,
         "Realm of the Mighty - L5 | Red Chest": 1000098,
         "Realm of the Mighty - L6 | Red Chest": 1000099,
-        "Realm of the Mighty - L9 | Red Chest": 1000100,
-        # "Western Temple | Red Chest": 1000085,
-        #         "Realm of the Almighty | Red Chest": 1000084,
+        "Realm of the Mighty - L9 | Red Chest": 1000100
     },
     "Hexagon": {
         "The Hexagon - entrance": 7100,

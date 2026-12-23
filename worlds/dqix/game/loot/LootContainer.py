@@ -57,10 +57,13 @@ class LootContainer(Instruction):
         updated = (current & ~mask) | ((container_type << 4) & mask)
         self.parameter_values[1] = updated.to_bytes(4, "little")
 
+    def is_locked(self):
+        return bool(int.from_bytes(self.parameter_values[1], "little") & 1)
+
     def set_locked(self, locked: bool):
-        current = self.get_loot_type()
-        mask = 0b00000000
-        updated = (current & ~mask) | (locked & mask << 7)
+        current = int.from_bytes(self.parameter_values[1], "little")
+        mask = 0b00000001
+        updated = (current & ~mask) | int(locked)
         self.parameter_values[1] = updated.to_bytes(4, "little")
 
     def get_position(self):
