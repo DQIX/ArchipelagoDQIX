@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from attr import dataclass
 
+from game.item.ItemBattleParametersTable import ItemBattleParametersTable
 from ..apnds.rom import Rom
 from ..game.item.ItemDefinitionTable import ItemDefinitionTable
 from ..game.item.ItemDescriptionTable import ItemDescriptionTable
@@ -105,7 +106,10 @@ def _add_description(rom: Rom, item_data: NewItemData):
 
 
 def _add_battle_params(rom: Rom, item_data: NewItemData):
-    pass
+    battle_params = ItemBattleParametersTable.from_bytes(rom.files["/data/prm/itembtlprm.nat"])
+    battle_params.copy_entry(item_data.item_id, item_data.source)
+
+    rom.files["/data/prm/itembtlprm.nat"] = battle_params.to_bytes()
 
 
 def _add_sort_and_category(rom: Rom, item_data: NewItemData):
