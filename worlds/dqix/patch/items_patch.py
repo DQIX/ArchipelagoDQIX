@@ -1,4 +1,5 @@
 import logging
+import re
 import struct
 import zipfile
 from typing import TYPE_CHECKING
@@ -7,6 +8,7 @@ from attr import dataclass
 
 from ..apnds.rom import Rom
 from ..game.item.ItemDefinitionTable import ItemDefinitionTable
+from ..game.item.ItemDescriptionTable import ItemDescriptionTable
 from ..game.item.ItemNameTable import ItemNameTable
 from ..gpc2 import GPC2
 
@@ -83,7 +85,23 @@ def _add_names(rom: Rom, item_data: NewItemData):
 
 
 def _add_description(rom: Rom, item_data: NewItemData):
-    pass
+    archive = GPC2(rom.files["/data/prm/itemexpl.gp2"])
+    content: bytes
+    for file_name, content in archive.files.items():
+        description_table = ItemDescriptionTable.from_bytes(content)
+        description_table.add_description_for_item(item_data.item_id, item_data.description)
+
+        archive.replace(file_name, description_table.to_bytes())
+
+        lang_regex = re.compile(r"^itemexpl_(\w+)\.nat$")
+        match = lang_regex.search(file_name)
+        if match is not None:
+            iteminfo_archive = GPC2(rom.files[f"/data/prm/iteminfo_{match.group(1)}.gp2"])
+            iteminfo_archive.replace(f"itemexpl_{match.group(1)}.nat", description_table.to_bytes())
+
+            rom.files[f"/data/prm/iteminfo_{match.group(1)}.gp2"] = iteminfo_archive.to_bytes()
+
+    rom.files["/data/prm/itemexpl.gp2"] = archive.to_bytes()
 
 
 def _add_battle_params(rom: Rom, item_data: NewItemData):
@@ -101,6 +119,9 @@ def add_new_item(rom: Rom, item_data: NewItemData):
     _add_item_definition(rom, item_data)
     logging.warning("Adding New Item Names")
     _add_names(rom, item_data)
+    logging.warning("Adding New Item Description")
     _add_description(rom, item_data)
+    logging.warning("Adding New Item Battle Params")
     _add_battle_params(rom, item_data)
+    logging.warning("Adding New Item sort and category data")
     _add_sort_and_category(rom, item_data)

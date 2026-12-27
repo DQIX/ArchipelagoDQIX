@@ -50,4 +50,5 @@ class ItemNameTable:
                 self.string_pool += plural.encode("ascii") + b'\x00'
 
                 self.records.append(new_record)
+                return
         raise Exception(f"Tried to copy from non-existing item with ID {source} to new ID {new_id}")
