@@ -2,15 +2,15 @@ import logging
 import re
 import struct
 import zipfile
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from attr import dataclass
-
-from game.item.ItemBattleParametersTable import ItemBattleParametersTable
 from ..apnds.rom import Rom
+from ..game.item.ItemBattleParametersTable import ItemBattleParametersTable
 from ..game.item.ItemDefinitionTable import ItemDefinitionTable
 from ..game.item.ItemDescriptionTable import ItemDescriptionTable
 from ..game.item.ItemNameTable import ItemNameTable
+from ..game.item.ItemSortDefinitionTable import ItemSortDefinitionTable
 from ..gpc2 import GPC2
 
 if TYPE_CHECKING:
@@ -20,10 +20,12 @@ if TYPE_CHECKING:
 @dataclass
 class NewItemData:
     item_id: int
+    source: int
     name: str
     name_plural: str
     description: str
-    source: int
+    sorting_rank: int
+    localized_sorting_rank: int
 
 
 def write_patch(patch_instance: "DQIXPatch", opened_zipfile: zipfile.ZipFile) -> None:
@@ -32,7 +34,7 @@ def write_patch(patch_instance: "DQIXPatch", opened_zipfile: zipfile.ZipFile) ->
 
 
 def patch(rom: Rom, patch_instance: "DQIXPatch") -> None:
-    new_items: list[NewItemData] = [NewItemData(item_id=22291, name="Boss Key: Hexagoon", name_plural="Boss Keys: Hexagoon", description="A key that allows you to fight the Hexagoon", source=22042)]
+    new_items: list[NewItemData] = [NewItemData(item_id=22291, name="Boss Key: Hexagoon", name_plural="Boss Keys: Hexagoon", description="A key that allows you to fight the Hexagoon", source=22042, sorting_rank=9997, localized_sorting_rank=9997)]
 
     for new_item_data in new_items:
         logging.warning(f"---------- Adding new Item with ID {new_item_data.item_id} ----------")
@@ -49,7 +51,6 @@ def _add_item_definition(rom: Rom, item_data: NewItemData, master: bool = False)
     item_definition = GPC2(rom.files[archive_file])
     content: bytes
     for file_name, content in item_definition.files.items():
-        print(f"Handling {file_name}")
         definitions = ItemDefinitionTable.from_bytes(content)
 
         next_list_index = max((x.packed_index_and_flags >> 12) for x in definitions.normal_records) + 1
@@ -113,7 +114,15 @@ def _add_battle_params(rom: Rom, item_data: NewItemData):
 
 
 def _add_sort_and_category(rom: Rom, item_data: NewItemData):
-    pass
+    sort_data = GPC2(rom.files["/data/prm/itemsort.gp2"])
+
+    content: bytes
+    for file_name, content in sort_data.files.items():
+        sort_definition_table = ItemSortDefinitionTable.from_bytes(content)
+        sort_definition_table.insert_entry(item_data.item_id, item_data.source, item_data.sorting_rank, item_data.localized_sorting_rank)
+        sort_data.replace(file_name, sort_definition_table.to_bytes())
+
+    rom.files["/data/prm/itemsort.gp2"] = sort_data.to_bytes()
 
 
 def add_new_item(rom: Rom, item_data: NewItemData):
