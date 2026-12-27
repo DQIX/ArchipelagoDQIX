@@ -31,13 +31,13 @@ class InventoryHelper(BaseHelper):
     def determine_item_type(item_id: int):
         if 12000 <= item_id < 22000:
             return ItemType.EQUIPMENT
-        elif 22000 <= item_id < 23000:
+        elif 22000 <= item_id <= 22290:
             return ItemType.IMPORTANT_ITEM if item_id in DQIXItems.IMPORTANT_ITEM_IDS else ItemType.COMMON_ITEM
         elif 100000 <= item_id < 100010:
             return ItemType.GOLD
         elif 100010 <= item_id < 100020:
             return ItemType.EXPERIENCE
-        elif 50000 <= item_id <= 50022:
+        elif 22291 <= item_id <= 22313:
             return ItemType.BOSS_KEY
         elif 60000 <= item_id <= 60006:
             return ItemType.VOCATION
@@ -81,6 +81,8 @@ class InventoryHelper(BaseHelper):
                 await self.grant_equipment(item_id=item_id)
             case ItemType.BOSS_KEY:
                 await self.grant_boss_item(item_id=item_id)
+                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET,
+                                            segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
             case ItemType.VOCATION:
                 await self.grant_vocation(item_id=item_id)
             case None:

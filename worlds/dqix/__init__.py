@@ -10,7 +10,7 @@ from rule_builder.rules import Has, Rule
 from worlds.AutoWorld import World, WebWorld
 # noinspection unused-imports
 from .Client import DQIXClient
-from .Items import DQIXItems, DQIXItem, all_items, all_items_dict
+from .Items import DQIXItems, DQIXItem, all_items
 from .Locations import all_locations_dict
 from .Regions import Regions
 from .Rom import DQIXPatch
@@ -62,7 +62,7 @@ class DragonQuestIX(World):
             self.options.shop_price_max.value = self.options.shop_price_min.value
 
     def create_item(self, name: str) -> "DQIXItem":
-        cur_item_data = all_items_dict[name]
+        cur_item_data = DQIXItems.all_items_dict[name]
         return DQIXItem(name, cur_item_data.classification, cur_item_data.code, self.player, cur_item_data.item_type.value)
 
     def create_items(self) -> None:

@@ -5,8 +5,9 @@ from zipfile import ZipFile
 from Utils import Version
 from settings import get_settings
 from worlds.Files import APAutoPatchInterface
-from .options import RandomizeShops, RandomizeSkills, ShopPrices
+from .options import RandomizeShops, RandomizeSkills, ShopPrices, DQIXOptions
 from .patch import shop_patch, skill_patch, items_patch
+from ..dqix.Items import DQIXItems
 
 if TYPE_CHECKING:
     from ..dqix import DragonQuestIX
@@ -18,6 +19,8 @@ class DQIXPatch(APAutoPatchInterface):
     result_file_ending = ".nds"
     DQIX_HASH: str = "3a63438fff7db282fa3133e8fd020e85"
     PATCH_VERSION = Version(1, 1, 0)
+
+    boss_key_items:list[items_patch.NewItemData]
 
     def __init__(self, path: str, player=None, player_name="", world=None):
         self.world: "DragonQuestIX" = world
@@ -49,7 +52,7 @@ class DQIXPatch(APAutoPatchInterface):
 class PatchMethods:
     @staticmethod
     def write_contents(patch: DQIXPatch, opened_zipfile: ZipFile) -> None:
-        procedures: list[str] = ["base_patch", "items_patch"]
+        procedures: list[str] = ["base_patch"]
 
         if patch.world.options.randomize_shops.value != RandomizeShops.option_none or patch.world.options.randomize_shop_price.value != ShopPrices.default:
             procedures.append("shop_patch")
@@ -58,6 +61,11 @@ class PatchMethods:
         if patch.world.options.randomize_skills.value != RandomizeSkills.option_vanilla:
             procedures.append("skill_patch")
             skill_patch.write_patch(patch, opened_zipfile)
+
+        procedures.append("items_patch")
+
+        patch.boss_key_items = PatchMethods.generate_item_definitions(patch.world.options)
+        items_patch.write_patch(patch, opened_zipfile)
 
         opened_zipfile.writestr("procedures.txt", "\n".join(procedures))
 
@@ -121,6 +129,17 @@ class PatchMethods:
         if file not in patch.files:
             patch.read()
         return file in patch.files
+
+    @staticmethod
+    def generate_item_definitions(options:DQIXOptions):
+        items = []
+
+        boss_key_template_item = DQIXItems.all_items_dict["Thief's Key"]
+        for boss_key in DQIXItems.get_allowed_boss_keys(options):
+            ap_item = DQIXItems.all_items_dict[boss_key]
+            items.append(items_patch.NewItemData(item_id=ap_item.code, source=boss_key_template_item.code, name=boss_key, name_plural=boss_key, description=f"A key of mystical origin that allows you to fight the boss known as \"{boss_key[10:]}\"", sorting_rank=ap_item.code, localized_sorting_rank=ap_item.code))
+
+        return items
 
 
 def get_base_rom_bytes() -> bytes:

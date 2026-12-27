@@ -1,3 +1,5 @@
+import dataclasses
+import json
 import logging
 import re
 import struct
@@ -29,12 +31,14 @@ class NewItemData:
 
 
 def write_patch(patch_instance: "DQIXPatch", opened_zipfile: zipfile.ZipFile) -> None:
-    pass
-    # opened_zipfile.writestr("new_items.json", json.dumps(randomize_skill_trees(patch_instance)))
+    opened_zipfile.writestr("new_items.json", json.dumps([dataclasses.asdict(item) for item in patch_instance.boss_key_items]))
 
 
 def patch(rom: Rom, patch_instance: "DQIXPatch") -> None:
-    new_items: list[NewItemData] = [NewItemData(item_id=22291, name="Boss Key: Hexagoon", name_plural="Boss Keys: Hexagoon", description="A key that allows you to fight the Hexagoon", source=22042, sorting_rank=9997, localized_sorting_rank=9997)]
+    if not patch_instance.has_file("new_items.json"):
+        raise Exception("Tried to patch new items, but file 'new_items.json' was not found in patch!")
+
+    new_items: list[NewItemData] = [NewItemData(**item) for item in json.loads(patch_instance.get_file("new_items.json"))]
 
     for new_item_data in new_items:
         logging.warning(f"---------- Adding new Item with ID {new_item_data.item_id} ----------")
