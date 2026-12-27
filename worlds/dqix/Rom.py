@@ -6,7 +6,7 @@ from Utils import Version
 from settings import get_settings
 from worlds.Files import APAutoPatchInterface
 from .options import RandomizeShops, RandomizeSkills, ShopPrices
-from .patch import shop_patch, skill_patch
+from .patch import shop_patch, skill_patch, items_patch
 
 if TYPE_CHECKING:
     from ..dqix import DragonQuestIX
@@ -49,7 +49,7 @@ class DQIXPatch(APAutoPatchInterface):
 class PatchMethods:
     @staticmethod
     def write_contents(patch: DQIXPatch, opened_zipfile: ZipFile) -> None:
-        procedures: list[str] = ["base_patch"]
+        procedures: list[str] = ["base_patch", "items_patch"]
 
         if patch.world.options.randomize_shops.value != RandomizeShops.option_none or patch.world.options.randomize_shop_price.value != ShopPrices.default:
             procedures.append("shop_patch")
@@ -87,7 +87,8 @@ class PatchMethods:
         ] = {
             "base_patch": base_patch.patch,
             "shop_patch": shop_patch.patch,
-            "skill_patch": skill_patch.patch
+            "skill_patch": skill_patch.patch,
+            "items_patch": items_patch.patch
         }
 
         base_data = get_base_rom_bytes()

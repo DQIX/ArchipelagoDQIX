@@ -1,0 +1,106 @@
+import logging
+import struct
+import zipfile
+from typing import TYPE_CHECKING
+
+from attr import dataclass
+
+from ..apnds.rom import Rom
+from ..game.item.ItemDefinitionTable import ItemDefinitionTable
+from ..game.item.ItemNameTable import ItemNameTable
+from ..gpc2 import GPC2
+
+if TYPE_CHECKING:
+    from .. import DQIXPatch
+
+
+@dataclass
+class NewItemData:
+    item_id: int
+    name: str
+    name_plural: str
+    description: str
+    source: int
+
+
+def write_patch(patch_instance: "DQIXPatch", opened_zipfile: zipfile.ZipFile) -> None:
+    pass
+    # opened_zipfile.writestr("new_items.json", json.dumps(randomize_skill_trees(patch_instance)))
+
+
+def patch(rom: Rom, patch_instance: "DQIXPatch") -> None:
+    new_items: list[NewItemData] = [NewItemData(item_id=22291, name="Boss Key: Hexagoon", name_plural="Boss Keys: Hexagoon", description="A key that allows you to fight the Hexagoon", source=22042)]
+
+    for new_item_data in new_items:
+        logging.warning(f"---------- Adding new Item with ID {new_item_data.item_id} ----------")
+        add_new_item(rom, new_item_data)
+        logging.warning("------------------------------")
+
+
+def _add_item_definition(rom: Rom, item_data: NewItemData, master: bool = False):
+    if master:
+        archive_file = "/data/prm/itemdt.gp2"
+    else:
+        archive_file = "/data/prm/itemdt_t.gp2"
+
+    item_definition = GPC2(rom.files[archive_file])
+    content: bytes
+    for file_name, content in item_definition.files.items():
+        print(f"Handling {file_name}")
+        definitions = ItemDefinitionTable.from_bytes(content)
+
+        next_list_index = max((x.packed_index_and_flags >> 12) for x in definitions.normal_records) + 1
+
+        new_item = definitions.copy_entry(item_data.item_id, item_data.source)
+        new_item.packed_index_and_flags = (next_list_index << 12) | 0x801
+
+        definitions.normal_records.append(new_item)
+        definitions.string_pool_data += item_data.name.encode("ascii") + b'\x00'
+
+        important_item_count = struct.unpack("<H", definitions.category_counts[0x12:0x14])[0]
+        important_item_count += 1
+        definitions.category_counts[0x12:0x14] = struct.pack("<H", important_item_count)
+
+        important_generic_item_count = struct.unpack("<H", definitions.category_counts[0x52:0x54])[0]
+        important_generic_item_count += 1
+        definitions.category_counts[0x52:0x54] = struct.pack("<H", important_generic_item_count)
+
+        item_definition.replace(file_name, definitions.to_bytes())
+
+    rom.files[archive_file] = item_definition.to_bytes()
+
+
+def _add_names(rom: Rom, item_data: NewItemData):
+    archive = GPC2(rom.files["/data/prm/itemname.gp2"])
+    content: bytes
+    for file_name, content in archive.files.items():
+        name_table = ItemNameTable.from_bytes(content)
+        name_table.add_copy_of_item(item_data.item_id, item_data.source, item_data.name, item_data.name_plural)
+
+        archive.replace(file_name, name_table.to_bytes())
+
+    rom.files["/data/prm/itemname.gp2"] = archive.to_bytes()
+
+
+def _add_description(rom: Rom, item_data: NewItemData):
+    pass
+
+
+def _add_battle_params(rom: Rom, item_data: NewItemData):
+    pass
+
+
+def _add_sort_and_category(rom: Rom, item_data: NewItemData):
+    pass
+
+
+def add_new_item(rom: Rom, item_data: NewItemData):
+    logging.warning("Adding New Master Item Definition")
+    _add_item_definition(rom, item_data, True)
+    logging.warning("Adding New Item Definition")
+    _add_item_definition(rom, item_data)
+    logging.warning("Adding New Item Names")
+    _add_names(rom, item_data)
+    _add_description(rom, item_data)
+    _add_battle_params(rom, item_data)
+    _add_sort_and_category(rom, item_data)
