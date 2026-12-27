@@ -40,13 +40,12 @@ def patch(rom: Rom, patch_instance: "DQIXPatch") -> None:
 
     new_items: list[NewItemData] = [NewItemData(**item) for item in json.loads(patch_instance.get_file("new_items.json"))]
 
-    for new_item_data in new_items:
-        logging.warning(f"---------- Adding new Item with ID {new_item_data.item_id} ----------")
-        add_new_item(rom, new_item_data)
-        logging.warning("------------------------------")
+    logging.warning(f"---------- Adding new Items - {len(new_items)} total ----------")
+    add_new_items(rom, new_items)
+    logging.warning("------------------------------")
 
 
-def _add_item_definition(rom: Rom, item_data: NewItemData, master: bool = False):
+def _add_item_definitions(rom: Rom, item_data: list[NewItemData], master: bool = False):
     if master:
         archive_file = "/data/prm/itemdt.gp2"
     else:
@@ -57,45 +56,51 @@ def _add_item_definition(rom: Rom, item_data: NewItemData, master: bool = False)
     for file_name, content in item_definition.files.items():
         definitions = ItemDefinitionTable.from_bytes(content)
 
-        next_list_index = max((x.packed_index_and_flags >> 12) for x in definitions.normal_records) + 1
+        for item in item_data:
+            logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
+            next_list_index = max((record.packed_index_and_flags >> 12) for record in definitions.normal_records) + 1
 
-        new_item = definitions.copy_entry(item_data.item_id, item_data.source)
-        new_item.packed_index_and_flags = (next_list_index << 12) | 0x801
+            new_item = definitions.copy_entry(item.item_id, item.source)
+            new_item.packed_index_and_flags = (next_list_index << 12) | 0x801
 
-        definitions.normal_records.append(new_item)
-        definitions.string_pool_data += item_data.name.encode("ascii") + b'\x00'
+            definitions.normal_records.append(new_item)
+            definitions.string_pool_data += item.name.encode("ascii") + b'\x00'
 
-        important_item_count = struct.unpack("<H", definitions.category_counts[0x12:0x14])[0]
-        important_item_count += 1
-        definitions.category_counts[0x12:0x14] = struct.pack("<H", important_item_count)
+            important_item_count = struct.unpack("<H", definitions.category_counts[0x12:0x14])[0]
+            important_item_count += 1
+            definitions.category_counts[0x12:0x14] = struct.pack("<H", important_item_count)
 
-        important_generic_item_count = struct.unpack("<H", definitions.category_counts[0x52:0x54])[0]
-        important_generic_item_count += 1
-        definitions.category_counts[0x52:0x54] = struct.pack("<H", important_generic_item_count)
+            important_generic_item_count = struct.unpack("<H", definitions.category_counts[0x52:0x54])[0]
+            important_generic_item_count += 1
+            definitions.category_counts[0x52:0x54] = struct.pack("<H", important_generic_item_count)
 
         item_definition.replace(file_name, definitions.to_bytes())
 
     rom.files[archive_file] = item_definition.to_bytes()
 
 
-def _add_names(rom: Rom, item_data: NewItemData):
+def _add_names(rom: Rom, item_data: list[NewItemData]):
     archive = GPC2(rom.files["/data/prm/itemname.gp2"])
     content: bytes
     for file_name, content in archive.files.items():
         name_table = ItemNameTable.from_bytes(content)
-        name_table.add_copy_of_item(item_data.item_id, item_data.source, item_data.name, item_data.name_plural)
+        for item in item_data:
+            logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
+            name_table.add_copy_of_item(item.item_id, item.source, item.name, item.name_plural)
 
         archive.replace(file_name, name_table.to_bytes())
 
     rom.files["/data/prm/itemname.gp2"] = archive.to_bytes()
 
 
-def _add_description(rom: Rom, item_data: NewItemData):
+def _add_description(rom: Rom, item_data: list[NewItemData]):
     archive = GPC2(rom.files["/data/prm/itemexpl.gp2"])
     content: bytes
     for file_name, content in archive.files.items():
         description_table = ItemDescriptionTable.from_bytes(content)
-        description_table.add_description_for_item(item_data.item_id, item_data.description)
+        for item in item_data:
+            logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
+            description_table.add_description_for_item(item.item_id, item.description)
 
         archive.replace(file_name, description_table.to_bytes())
 
@@ -110,30 +115,34 @@ def _add_description(rom: Rom, item_data: NewItemData):
     rom.files["/data/prm/itemexpl.gp2"] = archive.to_bytes()
 
 
-def _add_battle_params(rom: Rom, item_data: NewItemData):
+def _add_battle_params(rom: Rom, item_data: list[NewItemData]):
     battle_params = ItemBattleParametersTable.from_bytes(rom.files["/data/prm/itembtlprm.nat"])
-    battle_params.copy_entry(item_data.item_id, item_data.source)
+    for item in item_data:
+        logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
+        battle_params.copy_entry(item.item_id, item.source)
 
     rom.files["/data/prm/itembtlprm.nat"] = battle_params.to_bytes()
 
 
-def _add_sort_and_category(rom: Rom, item_data: NewItemData):
+def _add_sort_and_category(rom: Rom, item_data: list[NewItemData]):
     sort_data = GPC2(rom.files["/data/prm/itemsort.gp2"])
 
     content: bytes
     for file_name, content in sort_data.files.items():
         sort_definition_table = ItemSortDefinitionTable.from_bytes(content)
-        sort_definition_table.insert_entry(item_data.item_id, item_data.source, item_data.sorting_rank, item_data.localized_sorting_rank)
+        for item in item_data:
+            logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
+            sort_definition_table.insert_entry(item.item_id, item.source, item.sorting_rank, item.localized_sorting_rank)
         sort_data.replace(file_name, sort_definition_table.to_bytes())
 
     rom.files["/data/prm/itemsort.gp2"] = sort_data.to_bytes()
 
 
-def add_new_item(rom: Rom, item_data: NewItemData):
+def add_new_items(rom: Rom, item_data: list[NewItemData]):
     logging.warning("Adding New Master Item Definition")
-    _add_item_definition(rom, item_data, True)
+    _add_item_definitions(rom, item_data, True)
     logging.warning("Adding New Item Definition")
-    _add_item_definition(rom, item_data)
+    _add_item_definitions(rom, item_data)
     logging.warning("Adding New Item Names")
     _add_names(rom, item_data)
     logging.warning("Adding New Item Description")
