@@ -33,13 +33,13 @@ class InventoryHelper(BaseHelper):
             return ItemType.EQUIPMENT
         elif 22000 <= item_id <= 22290:
             return ItemType.IMPORTANT_ITEM if item_id in DQIXItems.IMPORTANT_ITEM_IDS else ItemType.COMMON_ITEM
-        elif 100000 <= item_id < 100010:
+        elif 22360 <= item_id <= 22363:
             return ItemType.GOLD
-        elif 100010 <= item_id < 100020:
+        elif 22370 <= item_id <= 22373:
             return ItemType.EXPERIENCE
         elif 22291 <= item_id <= 22313:
             return ItemType.BOSS_KEY
-        elif 60000 <= item_id <= 60006:
+        elif 22350 <= item_id <= 22355:
             return ItemType.VOCATION
         return None
 
@@ -69,22 +69,22 @@ class InventoryHelper(BaseHelper):
         match item_type:
             case ItemType.GOLD:
                 await self.grant_gold(item_id=item_id)
+                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
             case ItemType.EXPERIENCE:
                 await self.grant_experience(item_id=item_id)
+                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
             case ItemType.IMPORTANT_ITEM:
-                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET,
-                                            segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
+                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id, skip_duplicates=True)
             case ItemType.COMMON_ITEM:
-                await self.give_player_item(item_offset=DQIXConstants.COMMON_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.COMMON_ITEMS_COUNTS_OFFSET,
-                                            segment_count=DQIXConstants.COMMON_ITEMS_SEGMENTS, item_id=item_id)
+                await self.give_player_item(item_offset=DQIXConstants.COMMON_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.COMMON_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.COMMON_ITEMS_SEGMENTS, item_id=item_id)
             case ItemType.EQUIPMENT:
                 await self.grant_equipment(item_id=item_id)
             case ItemType.BOSS_KEY:
                 await self.grant_boss_item(item_id=item_id)
-                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET,
-                                            segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
+                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id, skip_duplicates=True)
             case ItemType.VOCATION:
                 await self.grant_vocation(item_id=item_id)
+                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id, skip_duplicates=True)
             case None:
                 self.warning("Uh-oh, could not determine the item type for item with ID = {0}. This should not happen, please report this error to the author.".format(item_id))
 
@@ -92,13 +92,13 @@ class InventoryHelper(BaseHelper):
         current_gold = await self.read_int_from_ram(address=DQIXConstants.GOLD_AT_HAND, size=DQIXConstants.GOLD_VALUE_SIZE)
         gold_gained = 0
         match item_id:
-            case 100000:
+            case 22360:
                 gold_gained = 50
-            case 100001:
+            case 22361:
                 gold_gained = 500
-            case 100002:
+            case 22362:
                 gold_gained = 5000
-            case 100003:
+            case 22363:
                 gold_gained = 50000
         await self.write_int_to_ram(address=DQIXConstants.GOLD_AT_HAND, size=DQIXConstants.GOLD_VALUE_SIZE, value=min(max(current_gold + gold_gained, 0), 999999999))
 
@@ -106,13 +106,13 @@ class InventoryHelper(BaseHelper):
         # TODO Check if it breaks anything when modifying EXP like this
         exp_gained = 0
         match item_id:
-            case 100010:
+            case 22370:
                 exp_gained = 50
-            case 100011:
+            case 22371:
                 exp_gained = 4096
-            case 100012:
+            case 22372:
                 exp_gained = 12288
-            case 100013:
+            case 22373:
                 exp_gained = 40200
 
         if exp_gained > 0:
@@ -157,12 +157,14 @@ class InventoryHelper(BaseHelper):
         if monster_id in self.dqix_client.forbidden_monsters:
             self.dqix_client.forbidden_monsters.remove(monster_id)
 
-    async def give_player_item(self, item_offset: int, amount_offset: int, segment_count: int, item_id: int):
+    async def give_player_item(self, item_offset: int, amount_offset: int, segment_count: int, item_id: int, skip_duplicates: bool = False):
         item_inventory = await self.read_segments_as_ints_from_ram(item_offset, segment_count, DQIXConstants.ITEM_TYPE_SIZE)
 
         try:
             target_slot = item_inventory.index(item_id)
             existing_slot = True
+            if skip_duplicates:
+                return
         except ValueError:
             try:
                 target_slot = item_inventory.index(DQIXConstants.ITEM_DATA_NO_ITEM)

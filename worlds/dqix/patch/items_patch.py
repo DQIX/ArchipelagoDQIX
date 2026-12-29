@@ -31,7 +31,7 @@ class NewItemData:
 
 
 def write_patch(patch_instance: "DQIXPatch", opened_zipfile: zipfile.ZipFile) -> None:
-    opened_zipfile.writestr("new_items.json", json.dumps([dataclasses.asdict(item) for item in patch_instance.boss_key_items]))
+    opened_zipfile.writestr("new_items.json", json.dumps([dataclasses.asdict(item) for item in patch_instance.new_custom_items]))
 
 
 def increase_equipment_heap(rom: Rom, item_count: int):
@@ -77,7 +77,6 @@ def _add_item_definitions(rom: Rom, item_data: list[NewItemData], master: bool =
         definitions = ItemDefinitionTable.from_bytes(content)
 
         for item in item_data:
-            logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
             next_list_index = max((record.packed_index_and_flags >> 12) for record in definitions.normal_records) + 1
 
             new_item = definitions.copy_entry(item.item_id, item.source)
@@ -105,7 +104,6 @@ def _add_names(rom: Rom, item_data: list[NewItemData]):
     for file_name, content in archive.files.items():
         name_table = ItemNameTable.from_bytes(content)
         for item in item_data:
-            logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
             name_table.add_copy_of_item(item.item_id, item.source, item.name, item.name_plural)
 
         archive.replace(file_name, name_table.to_bytes())
@@ -119,7 +117,6 @@ def _add_description(rom: Rom, item_data: list[NewItemData]):
     for file_name, content in archive.files.items():
         description_table = ItemDescriptionTable.from_bytes(content)
         for item in item_data:
-            logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
             description_table.add_description_for_item(item.item_id, item.description)
 
         description_table_bytes = description_table.to_bytes()
@@ -140,7 +137,6 @@ def _add_description(rom: Rom, item_data: list[NewItemData]):
 def _add_battle_params(rom: Rom, item_data: list[NewItemData]):
     battle_params = ItemBattleParametersTable.from_bytes(rom.files["/data/prm/itembtlprm.nat"])
     for item in item_data:
-        logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
         battle_params.copy_entry(item.item_id, item.source)
 
     rom.files["/data/prm/itembtlprm.nat"] = battle_params.to_bytes()
@@ -153,7 +149,6 @@ def _add_sort_and_category(rom: Rom, item_data: list[NewItemData]):
     for file_name, content in sort_data.files.items():
         sort_definition_table = ItemSortDefinitionTable.from_bytes(content)
         for item in item_data:
-            logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
             sort_definition_table.insert_entry(item.item_id, item.source, item.sorting_rank, item.localized_sorting_rank)
         sort_data.replace(file_name, sort_definition_table.to_bytes())
 

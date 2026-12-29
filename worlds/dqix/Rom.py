@@ -20,7 +20,7 @@ class DQIXPatch(APAutoPatchInterface):
     DQIX_HASH: str = "3a63438fff7db282fa3133e8fd020e85"
     PATCH_VERSION = Version(1, 1, 0)
 
-    boss_key_items:list[items_patch.NewItemData]
+    new_custom_items: list[items_patch.NewItemData]
 
     def __init__(self, path: str, player=None, player_name="", world=None):
         self.world: "DragonQuestIX" = world
@@ -64,7 +64,7 @@ class PatchMethods:
 
         procedures.append("items_patch")
 
-        patch.boss_key_items = PatchMethods.generate_item_definitions(patch.world.options)
+        patch.new_custom_items = DQIXItems.generate_custom_item_definitions(patch.world.options)
         items_patch.write_patch(patch, opened_zipfile)
 
         opened_zipfile.writestr("procedures.txt", "\n".join(procedures))
@@ -128,18 +128,6 @@ class PatchMethods:
         if file not in patch.files:
             patch.read()
         return file in patch.files
-
-    @staticmethod
-    def generate_item_definitions(options:DQIXOptions):
-        items = []
-
-        boss_key_template_item = DQIXItems.all_items_dict["Thief's Key"]
-        for boss_key in DQIXItems.get_allowed_boss_keys(options):
-            ap_item = DQIXItems.all_items_dict[boss_key]
-            items.append(items_patch.NewItemData(item_id=ap_item.code, source=boss_key_template_item.code, name=boss_key, name_plural=boss_key, description=f"A key of mystical origin that allows you to fight the boss known as \"{boss_key[10:]}\"", sorting_rank=ap_item.code, localized_sorting_rank=ap_item.code))
-
-        return items
-
 
 def get_base_rom_bytes() -> bytes:
     with open(get_settings().dqix_options.rom_file, "rb") as infile:

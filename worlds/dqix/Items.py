@@ -4,6 +4,7 @@ from typing import Dict, NamedTuple, Optional, List
 from BaseClasses import ItemClassification, Item
 from Options import OptionError
 from .options import DQIXOptions, EndBoss
+from .patch.items_patch import NewItemData
 
 
 class DQIXItem(Item):
@@ -35,12 +36,12 @@ VOCATION_ITEMS = [
 ]
 
 VOCATIONS_BY_ITEM_ID: dict[int, str] = {
-    60000: "Ranger",
-    60001: "Luminary",
-    60002: "Sage",
-    60003: "Paladin",
-    60004: "Armamentalist",
-    60005: "Gladiator",
+    22350: "Ranger",
+    22351: "Luminary",
+    22352: "Sage",
+    22353: "Paladin",
+    22354: "Armamentalist",
+    22355: "Gladiator",
 }
 
 
@@ -90,10 +91,44 @@ class DQIXItems:
 
         return [f"Boss Key: {boss_name}" for boss_name in bosses]
 
+
+    @staticmethod
+    def generate_custom_item_definitions(options: DQIXOptions):
+        items = []
+
+        # Thief's Key
+        boss_key_template_code = 22042
+        for boss_key in DQIXItems.get_allowed_boss_keys(options):
+            ap_item = DQIXItems.all_items_dict[boss_key]
+            items.append(NewItemData(item_id=ap_item.code, source=boss_key_template_code, name=boss_key, name_plural=boss_key, description=f"A key of mystical origin that allows you to fight the boss known as \"{boss_key[10:]}\"", sorting_rank=ap_item.code, localized_sorting_rank=ap_item.code))
+
+        # "Wisdom of the Ancients"
+        vocations_template_id = 22250
+        for item_id, vocation in VOCATIONS_BY_ITEM_ID.items():
+            name = f"Vocation Unlock: {vocation}"
+            item = DQIXItems.all_items_dict[name]
+            items.append(NewItemData(item_id=item.code, source=vocations_template_id, name=name, name_plural=name, description=f"Allows you to change your vocation to {vocation}",sorting_rank=item.code, localized_sorting_rank=item.code))
+
+        # Brilliant Biscuits
+        experience_template_id = 22180
+        for size in ["small", "medium", "large", "huge"]:
+            name = f"Experience Orb ({size})"
+            name_plural = f"Experience Orbs ({size})"
+            item = DQIXItems.all_items_dict[name]
+            items.append(NewItemData(item_id=item.code, source=experience_template_id, name=name, name_plural=name_plural, description=f"Grants a {size} amount of experience in your next battle",sorting_rank=item.code, localized_sorting_rank=item.code))
+
+        # Dirtbag
+        experience_template_id = 22251
+        for size in ["small", "medium", "large", "huge"]:
+            name = f"Money Bag ({size})"
+            name_plural = f"Money Bags ({size})"
+            item = DQIXItems.all_items_dict[name]
+            items.append(NewItemData(item_id=item.code, source=experience_template_id, name=name, name_plural=name_plural, description=f"Grants a {size} amount of gold",sorting_rank=item.code, localized_sorting_rank=item.code))
+
+        return items
+
+
     all_items_dict: Dict[str, ItemData] = {
-        "Thief's Key": ItemData("Thief's Key", 22042, ItemType.IMPORTANT_ITEM, ItemClassification.progression),
-        "Magic Key": ItemData("Magic Key", 22043, ItemType.IMPORTANT_ITEM, ItemClassification.progression),
-        "Ultimate Key": ItemData("Ultimate Key", 22044, ItemType.IMPORTANT_ITEM, ItemClassification.progression),
         "Boss Key: Hexagoon": ItemData("Boss Key: Hexagoon", 22291, ItemType.BOSS_KEY, ItemClassification.progression),
         "Boss Key: Wight Knight": ItemData("Boss Key: Wight Knight", 22292, ItemType.BOSS_KEY, ItemClassification.progression),
         "Boss Key: Morag": ItemData("Boss Key: Morag", 22293, ItemType.BOSS_KEY, ItemClassification.progression),
@@ -118,6 +153,26 @@ class DQIXItems:
         "Boss Key: Barbarus": ItemData("Boss Key: Barbarus", 22312, ItemType.BOSS_KEY, ItemClassification.progression),
         "Boss Key: Corvus (II)": ItemData("Boss Key: Corvus (II)", 22313, ItemType.BOSS_KEY, ItemClassification.progression),
 
+        "Vocation Unlock: Ranger": ItemData("Vocation Unlock: Ranger", 22350, ItemType.VOCATION, ItemClassification.progression),
+        "Vocation Unlock: Luminary": ItemData("Vocation Unlock: Luminary", 22351, ItemType.VOCATION, ItemClassification.progression),
+        "Vocation Unlock: Sage": ItemData("Vocation Unlock: Sage", 22352, ItemType.VOCATION, ItemClassification.progression),
+        "Vocation Unlock: Paladin": ItemData("Vocation Unlock: Paladin", 22353, ItemType.VOCATION, ItemClassification.progression),
+        "Vocation Unlock: Armamentalist": ItemData("Vocation Unlock: Armamentalist", 22354, ItemType.VOCATION, ItemClassification.progression),
+        "Vocation Unlock: Gladiator": ItemData("Vocation Unlock: Gladiator", 22355, ItemType.VOCATION, ItemClassification.progression),
+
+        "Money Bag (small)": ItemData("Money Bag (small)", 22360, ItemType.GOLD, ItemClassification.filler),
+        "Money Bag (medium)": ItemData("Money Bag (medium)", 22361, ItemType.GOLD, ItemClassification.filler),
+        "Money Bag (large)": ItemData("Money Bag (large)", 22362, ItemType.GOLD, ItemClassification.filler),
+        "Money Bag (huge)": ItemData("Money Bag (huge)", 22363, ItemType.GOLD, ItemClassification.filler),
+
+        "Experience Orb (small)": ItemData("Experience Orb (small)", 22370, ItemType.EXPERIENCE, ItemClassification.filler),
+        "Experience Orb (medium)": ItemData("Experience Orb (medium)", 22371, ItemType.EXPERIENCE, ItemClassification.filler),
+        "Experience Orb (large)": ItemData("Experience Orb (large)", 22372, ItemType.EXPERIENCE, ItemClassification.filler),
+        "Experience Orb (huge)": ItemData("Experience Orb (huge)", 22373, ItemType.EXPERIENCE, ItemClassification.filler),
+
+        "Thief's Key": ItemData("Thief's Key", 22042, ItemType.IMPORTANT_ITEM, ItemClassification.progression),
+        "Magic Key": ItemData("Magic Key", 22043, ItemType.IMPORTANT_ITEM, ItemClassification.progression),
+        "Ultimate Key": ItemData("Ultimate Key", 22044, ItemType.IMPORTANT_ITEM, ItemClassification.progression),
         "Copper sword": ItemData("Copper sword", 20004, ItemType.EQUIPMENT, ItemClassification.useful),
         "Soldier's sword": ItemData("Soldier's sword", 20005, ItemType.EQUIPMENT, ItemClassification.useful),
         "Warrior's sword": ItemData("Warrior's sword", 20000, ItemType.EQUIPMENT, ItemClassification.useful),
@@ -1205,21 +1260,7 @@ class DQIXItems:
         "'Armamentalist's Album'": ItemData("'Armamentalist's Album'", 22287, ItemType.COMMON_ITEM, ItemClassification.useful),
         "'Ranger's Revelations'": ItemData("'Ranger's Revelations'", 22288, ItemType.COMMON_ITEM, ItemClassification.useful),
         "'Sage's Scripture'": ItemData("'Sage's Scripture'", 22289, ItemType.COMMON_ITEM, ItemClassification.useful),
-        "'Luminary's Lore'": ItemData("'Luminary's Lore'", 22290, ItemType.COMMON_ITEM, ItemClassification.useful),
-        "Gold (A small amount)": ItemData("Gold (A small amount)", 100000, ItemType.GOLD, ItemClassification.filler),
-        "Gold (A medium amount)": ItemData("Gold (A medium amount)", 100001, ItemType.GOLD, ItemClassification.filler),
-        "Gold (A large amount)": ItemData("Gold (A large amount)", 100002, ItemType.GOLD, ItemClassification.filler),
-        "Gold (A huge amount)": ItemData("Gold (A huge amount)", 100003, ItemType.GOLD, ItemClassification.filler),
-        "Experience (A small amount)": ItemData("Experience (A small amount)", 100010, ItemType.EXPERIENCE, ItemClassification.filler),
-        "Experience (A medium amount)": ItemData("Experience (A medium amount)", 100011, ItemType.EXPERIENCE, ItemClassification.filler),
-        "Experience (A large amount)": ItemData("Experience (A large amount)", 100012, ItemType.EXPERIENCE, ItemClassification.filler),
-        "Experience (A huge amount)": ItemData("Experience (A huge amount)", 100013, ItemType.EXPERIENCE, ItemClassification.filler),
-        "Vocation Unlock: Ranger": ItemData("Vocation Unlock: Ranger", 60000, ItemType.VOCATION, ItemClassification.progression),
-        "Vocation Unlock: Luminary": ItemData("Vocation Unlock: Luminary", 60001, ItemType.VOCATION, ItemClassification.progression),
-        "Vocation Unlock: Sage": ItemData("Vocation Unlock: Sage", 60002, ItemType.VOCATION, ItemClassification.progression),
-        "Vocation Unlock: Paladin": ItemData("Vocation Unlock: Paladin", 60003, ItemType.VOCATION, ItemClassification.progression),
-        "Vocation Unlock: Armamentalist": ItemData("Vocation Unlock: Armamentalist", 60004, ItemType.VOCATION, ItemClassification.progression),
-        "Vocation Unlock: Gladiator": ItemData("Vocation Unlock: Gladiator", 60005, ItemType.VOCATION, ItemClassification.progression),
+        "'Luminary's Lore'": ItemData("'Luminary's Lore'", 22290, ItemType.COMMON_ITEM, ItemClassification.useful)
     }
 
 
