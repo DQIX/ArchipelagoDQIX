@@ -105,7 +105,7 @@ class InventoryHelper(BaseHelper):
         exp_gained = 0
         match item_id:
             case 100010:
-                exp_gained = 50
+                exp_gained = 1024
             case 100011:
                 exp_gained = 4096
             case 100012:
@@ -114,17 +114,10 @@ class InventoryHelper(BaseHelper):
                 exp_gained = 40200
 
         if exp_gained > 0:
-            character_vocations = await self.read_ints_from_ram([
-                DQIXConstants.CHAR_1_CURRENT_VOCATION,
-                DQIXConstants.CHAR_2_CURRENT_VOCATION,
-                DQIXConstants.CHAR_3_CURRENT_VOCATION,
-                DQIXConstants.CHAR_4_CURRENT_VOCATION
-            ], 4)
-
-            await self.give_character_experience(current_vocation=character_vocations[0], experience_offset=DQIXConstants.CHAR_1_VOCATION_EXP_OFFSET, earned_experience=exp_gained)
-            await self.give_character_experience(current_vocation=character_vocations[1], experience_offset=DQIXConstants.CHAR_2_VOCATION_EXP_OFFSET, earned_experience=exp_gained)
-            await self.give_character_experience(current_vocation=character_vocations[2], experience_offset=DQIXConstants.CHAR_3_VOCATION_EXP_OFFSET, earned_experience=exp_gained)
-            await self.give_character_experience(current_vocation=character_vocations[3], experience_offset=DQIXConstants.CHAR_4_VOCATION_EXP_OFFSET, earned_experience=exp_gained)
+            await self.give_character_experience(experience_offset=DQIXConstants.CHAR_1_VOCATION_EXP_OFFSET, earned_experience=exp_gained)
+            await self.give_character_experience(experience_offset=DQIXConstants.CHAR_2_VOCATION_EXP_OFFSET, earned_experience=exp_gained)
+            await self.give_character_experience(experience_offset=DQIXConstants.CHAR_3_VOCATION_EXP_OFFSET, earned_experience=exp_gained)
+            await self.give_character_experience(experience_offset=DQIXConstants.CHAR_4_VOCATION_EXP_OFFSET, earned_experience=exp_gained)
 
     async def grant_equipment(self, item_id: int):
         equipment_type = self.determine_equipment_type(item_id)
@@ -179,12 +172,7 @@ class InventoryHelper(BaseHelper):
             await self.write_int_to_ram(address=item_address, size=DQIXConstants.ITEM_TYPE_SIZE, value=item_id)
             await self.write_int_to_ram(address=amount_address, size=DQIXConstants.ITEM_AMOUNT_SIZE, value=1)
 
-    async def give_character_experience(self, current_vocation: int, experience_offset: int, earned_experience: int):
-        self.warning("Current vocation: " + str(current_vocation))
-        self.warning("Exp Offset: " + hex(experience_offset))
-        if current_vocation == 0:
-            return
-
+    async def give_character_experience(self, experience_offset: int, earned_experience: int):
         for vocation in range(0, 12):
             target_address = experience_offset + vocation * 4
             current_exp = await self.read_int_from_ram(target_address, 4)
