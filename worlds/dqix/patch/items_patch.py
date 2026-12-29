@@ -34,15 +34,35 @@ def write_patch(patch_instance: "DQIXPatch", opened_zipfile: zipfile.ZipFile) ->
     opened_zipfile.writestr("new_items.json", json.dumps([dataclasses.asdict(item) for item in patch_instance.boss_key_items]))
 
 
+def increase_equipment_heap(rom: Rom, item_count: int):
+    target_heap_size = 48 + (1178 + item_count) * 16
+    target_heap_bytes = (target_heap_size + 0xFF) & ~0xFF
+    encoded_heap_data = target_heap_bytes >> 8
+
+    overlay5 = rom.arm9_overlays[5]
+    overlay_data = bytearray(overlay5.data)
+
+    overlay_data[0x299] = encoded_heap_data
+    overlay_data[0x2A2] = encoded_heap_data
+
+    overlay5.data = overlay_data
+    rom.arm9_overlays[5] = overlay5
+
+
 def patch(rom: Rom, patch_instance: "DQIXPatch") -> None:
     if not patch_instance.has_file("new_items.json"):
         raise Exception("Tried to patch new items, but file 'new_items.json' was not found in patch!")
 
     new_items: list[NewItemData] = [NewItemData(**item) for item in json.loads(patch_instance.get_file("new_items.json"))]
 
-    logging.warning(f"---------- Adding new Items - {len(new_items)} total ----------")
-    add_new_items(rom, new_items)
-    logging.warning("------------------------------")
+    if len(new_items) > 0:
+        if len(new_items) > 3:
+            logging.warning("Increasing equipment menu sorting heap size")
+            increase_equipment_heap(rom, len(new_items))
+
+        logging.warning(f"---------- Adding new Items - {len(new_items)} total ----------")
+        add_new_items(rom, new_items)
+        logging.warning("------------------------------")
 
 
 def _add_item_definitions(rom: Rom, item_data: list[NewItemData], master: bool = False):
