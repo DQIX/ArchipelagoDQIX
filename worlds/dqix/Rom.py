@@ -99,8 +99,7 @@ class PatchMethods:
             "items_patch": items_patch.patch
         }
 
-        base_data = get_base_rom_bytes()
-        rom = apnds_rom.Rom.from_bytes(base_data)
+        rom = apnds_rom.Rom.from_bytes(get_base_rom_bytes())
         procedures: list[str] = str(
             patch.get_file("procedures.txt"), "utf-8"
         ).splitlines()

@@ -122,13 +122,15 @@ def _add_description(rom: Rom, item_data: list[NewItemData]):
             logging.warning(f"Processing new Item \"{item.name}\" ({item.item_id})")
             description_table.add_description_for_item(item.item_id, item.description)
 
-        archive.replace(file_name, description_table.to_bytes())
+        description_table_bytes = description_table.to_bytes()
+
+        archive.replace(file_name, description_table_bytes)
 
         lang_regex = re.compile(r"^itemexpl_(\w+)\.nat$")
         match = lang_regex.search(file_name)
         if match is not None:
             iteminfo_archive = GPC2(rom.files[f"/data/prm/iteminfo_{match.group(1)}.gp2"])
-            iteminfo_archive.replace(f"itemexpl_{match.group(1)}.nat", description_table.to_bytes())
+            iteminfo_archive.replace(f"itemexpl_{match.group(1)}.nat", description_table_bytes)
 
             rom.files[f"/data/prm/iteminfo_{match.group(1)}.gp2"] = iteminfo_archive.to_bytes()
 
