@@ -54,15 +54,16 @@ def patch(rom: Rom, patch_instance: "DQIXPatch") -> None:
         raise Exception("Tried to patch new items, but file 'new_items.json' was not found in patch!")
 
     new_items: list[NewItemData] = [NewItemData(**item) for item in json.loads(patch_instance.get_file("new_items.json"))]
+    new_items = sorted(new_items, key=lambda item: item.item_id)
 
     if len(new_items) > 0:
         if len(new_items) > 3:
-            logging.warning("Increasing equipment menu sorting heap size")
+            logging.info("Increasing equipment menu sorting heap size")
             increase_equipment_heap(rom, len(new_items))
 
-        logging.warning(f"---------- Adding new Items - {len(new_items)} total ----------")
+        logging.info(f"---------- Adding new Items - {len(new_items)} total ----------")
         add_new_items(rom, new_items)
-        logging.warning("------------------------------")
+        logging.info("------------------------------")
 
 
 def _add_item_definitions(rom: Rom, item_data: list[NewItemData], master: bool = False):
@@ -156,15 +157,15 @@ def _add_sort_and_category(rom: Rom, item_data: list[NewItemData]):
 
 
 def add_new_items(rom: Rom, item_data: list[NewItemData]):
-    logging.warning("Adding New Master Item Definition")
+    logging.info("Adding New Master Item Definition")
     _add_item_definitions(rom, item_data, True)
-    logging.warning("Adding New Item Definition")
+    logging.info("Adding New Item Definition")
     _add_item_definitions(rom, item_data)
-    logging.warning("Adding New Item Names")
+    logging.info("Adding New Item Names")
     _add_names(rom, item_data)
-    logging.warning("Adding New Item Description")
+    logging.info("Adding New Item Description")
     _add_description(rom, item_data)
-    logging.warning("Adding New Item Battle Params")
+    logging.info("Adding New Item Battle Params")
     _add_battle_params(rom, item_data)
-    logging.warning("Adding New Item sort and category data")
+    logging.info("Adding New Item sort and category data")
     _add_sort_and_category(rom, item_data)
