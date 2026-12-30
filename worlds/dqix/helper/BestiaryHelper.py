@@ -4,6 +4,7 @@ from worlds.dqix.Constants import DQIXConstants
 from worlds.dqix.helper.BaseHelper import BaseHelper
 
 if TYPE_CHECKING:
+    # noinspection protected-member
     from worlds._bizhawk.context import BizHawkClientContext
 
 
@@ -50,7 +51,7 @@ class BestiaryHelper(BaseHelper):
         "Corvus (II)": 277,
     }
 
-    BOSS_KEYS_TO_MONSTER_ID = {
+    BOSS_KEYS_TO_MONSTER_ID:dict[int, int] = {
         50000: 300,
         50001: 301,
         50002: 302,
@@ -76,8 +77,6 @@ class BestiaryHelper(BaseHelper):
         50022: 320,
     }
 
-    STARTING_FORBIDDEN_MONSTERS = [300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 317, 344, 345, 346, 318, 319, 320]
-
     def __init__(self, ctx: "BizHawkClientContext"):
         super().__init__(ctx)
 
@@ -89,11 +88,9 @@ class BestiaryHelper(BaseHelper):
 
         data = await self.read_int_from_ram(address=target_address, size=4)
 
-        bin_str = '{:032b}'.format(data)
-
-        defeated_count = int(bin_str[22:32], 2)  # 10 bits, max 999
-        eye_for_trouble = int(bin_str[21:22], 2)  # 1 bit, max 1
-        normal_drop_count = int(bin_str[7:14], 2)  # 7 bits, max 99
-        rare_drop_count = int(bin_str[14:21], 2)  # 7 bits, max 99
+        defeated_count = data & 0x3FF  # 10 bits, max 999
+        eye_for_trouble = (data >> 10) & 0x01  # 1 bit, max 1
+        normal_drop_count = (data >> 18) & 0x7F  # 7 bits, max 99
+        rare_drop_count = (data >> 11) & 0x7F  # 7 bits, max 99
 
         return BeastiaryEntry(defeated_count, bool(eye_for_trouble), normal_drop_count, rare_drop_count)

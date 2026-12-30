@@ -1,7 +1,10 @@
 import logging
 from typing import TYPE_CHECKING, List
+
 # noinspection PyProtectedMember
 import worlds._bizhawk as bizhawk
+
+logger: logging.Logger = logging.getLogger("Client")
 
 if TYPE_CHECKING:
     # noinspection PyProtectedMember
@@ -40,6 +43,12 @@ class BaseHelper:
     @staticmethod
     def warning(msg: str, *args):
         logging.warning("[DQIX] " + msg, *args)
+        logger.warning("[DQIX][WARNING] " + msg, *args)
+
+    @staticmethod
+    def error(msg: str, *args):
+        logging.warning("[DQIX] " + msg, *args)
+        logger.error("[DQIX][ERROR] " + msg, *args)
 
     @staticmethod
     def debug(msg: str, *args):

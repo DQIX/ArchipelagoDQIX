@@ -2,13 +2,22 @@ from enum import Enum
 from typing import TYPE_CHECKING
 
 from ..Constants import DQIXConstants
-from ..Items import ItemType, DQIXItems
-from ..Items import VOCATIONS_BY_ITEM_ID
+from ..Items import ItemType, DQIXItems, VOCATIONS_BY_ITEM_ID
 from ..helper.BaseHelper import BaseHelper
 from ..helper.BestiaryHelper import BestiaryHelper
 
 if TYPE_CHECKING:
+    # noinspection protected-member
     from worlds._bizhawk.context import BizHawkClientContext
+
+VOCATION_MASKS: dict[str, int] = {
+    "Ranger": 0x0800,  # Bit 11
+    "Luminary": 0x0400,  # Bit 10
+    "Sage": 0x0200,  # Bit 9
+    "Paladin": 0x0100,  # Bit 8
+    "Armamentalist": 0x0080,  # Bit 7
+    "Gladiator": 0x0040,  # Bit 6
+}
 
 
 class EquipmentType(Enum):
@@ -29,13 +38,13 @@ class InventoryHelper(BaseHelper):
 
     @staticmethod
     def determine_item_type(item_id: int):
-        if 12000 <= item_id < 22000:
+        if 12170 <= item_id <= 21379:
             return ItemType.EQUIPMENT
-        elif 22000 <= item_id < 23000:
+        elif 22000 <= item_id <= 22290:
             return ItemType.IMPORTANT_ITEM if item_id in DQIXItems.IMPORTANT_ITEM_IDS else ItemType.COMMON_ITEM
-        elif 100000 <= item_id < 100010:
+        elif 100000 <= item_id <= 100003:
             return ItemType.GOLD
-        elif 100010 <= item_id < 100020:
+        elif 100010 <= item_id <= 100013:
             return ItemType.EXPERIENCE
         elif 50000 <= item_id <= 50022:
             return ItemType.BOSS_KEY
@@ -47,17 +56,17 @@ class InventoryHelper(BaseHelper):
     def determine_equipment_type(item_id: int):
         if 19050 <= item_id <= 20918:
             return EquipmentType.WEAPONS
-        elif 21000 <= item_id < 22000:
+        elif 21000 <= item_id <= 21397:
             return EquipmentType.SHIELDS
-        elif 12100 <= item_id < 13000:
+        elif 12170 <= item_id <= 12917:
             return EquipmentType.HEADWEAR
-        elif 13000 <= item_id < 14000:
+        elif 13000 <= item_id <= 13794:
             return EquipmentType.TORSO
-        elif 15000 <= item_id < 15300:
+        elif 15000 <= item_id <= 15299:
             return EquipmentType.ARMS
-        elif 16000 <= item_id < 16400:
+        elif 16093 <= item_id <= 16390:
             return EquipmentType.LEGS
-        elif 17000 <= item_id < 17500:
+        elif 17091 <= item_id <= 17421:
             return EquipmentType.FOOTWEAR
         elif 18000 <= item_id <= 18055:
             return EquipmentType.ACCESSORIES
@@ -72,11 +81,9 @@ class InventoryHelper(BaseHelper):
             case ItemType.EXPERIENCE:
                 await self.grant_experience(item_id=item_id)
             case ItemType.IMPORTANT_ITEM:
-                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET,
-                                            segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
+                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
             case ItemType.COMMON_ITEM:
-                await self.give_player_item(item_offset=DQIXConstants.COMMON_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.COMMON_ITEMS_COUNTS_OFFSET,
-                                            segment_count=DQIXConstants.COMMON_ITEMS_SEGMENTS, item_id=item_id)
+                await self.give_player_item(item_offset=DQIXConstants.COMMON_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.COMMON_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.COMMON_ITEMS_SEGMENTS, item_id=item_id)
             case ItemType.EQUIPMENT:
                 await self.grant_equipment(item_id=item_id)
             case ItemType.BOSS_KEY:
@@ -180,48 +187,15 @@ class InventoryHelper(BaseHelper):
 
     async def grant_vocation(self, item_id: int):
         data = await self.read_int_from_ram(DQIXConstants.UNLOCKABLE_VOCATIONS_OFFSET, 2)
-        data_as_str: str = '{:016b}'.format(data)
 
         target_vocation: str = VOCATIONS_BY_ITEM_ID[item_id]
 
-        self.info("Unlocking vocation: " + target_vocation)
+        for vocation, mask in VOCATION_MASKS.items():
+            unlocked = bool(data & mask)
+            if vocation == target_vocation and not unlocked:
+                self.info("Unlocking vocation: " + target_vocation)
+            self.debug(f"Vocation Unlock - {vocation}: {'Yes' if unlocked else 'No'}")
 
-        self.debug("Starting vocation data: " + data_as_str)
+        data |= VOCATION_MASKS[target_vocation]
 
-        ranger: bool = True if int(data_as_str[4:5], 2) == 1 else False
-        luminary: bool = True if int(data_as_str[5:6], 2) == 1 else False
-        sage: bool = True if int(data_as_str[6:7], 2) == 1 else False
-        paladin: bool = True if int(data_as_str[7:8], 2) == 1 else False
-        armamentalist: bool = True if int(data_as_str[8:9], 2) == 1 else False
-        gladiator: bool = True if int(data_as_str[9:10], 2) == 1 else False
-
-        self.debug("Vocation Unlocks - Ranger: " + ("Yes" if ranger else "No"))
-        self.debug("Vocation Unlocks - Luminary: " + ("Yes" if luminary else "No"))
-        self.debug("Vocation Unlocks - Sage: " + ("Yes" if sage else "No"))
-        self.debug("Vocation Unlocks - Paladin: " + ("Yes" if paladin else "No"))
-        self.debug("Vocation Unlocks - Armamentalist: " + ("Yes" if armamentalist else "No"))
-        self.debug("Vocation Unlocks - Gladiator: " + ("Yes" if gladiator else "No"))
-
-        if target_vocation == "Ranger":
-            ranger = True
-        elif target_vocation == "Luminary":
-            luminary = True
-        elif target_vocation == "Sage":
-            sage = True
-        elif target_vocation == "Paladin":
-            paladin = True
-        elif target_vocation == "Armamentalist":
-            armamentalist = True
-        elif target_vocation == "Gladiator":
-            gladiator = True
-
-        out = "0000"
-
-        for voc in [ranger, luminary, sage, paladin, armamentalist, gladiator]:
-            out += "1" if voc else "0"
-
-        out += "000000"
-
-        self.debug("New vocation string: " + out)
-
-        await self.write_int_to_ram(DQIXConstants.UNLOCKABLE_VOCATIONS_OFFSET, 2, int(out, 2))
+        await self.write_int_to_ram(DQIXConstants.UNLOCKABLE_VOCATIONS_OFFSET, 2, data)
