@@ -126,7 +126,9 @@ class DQIXClient(BizHawkClient):
         inventory_helper = InventoryHelper(ctx=ctx, dqix_client=self)
         for index, network_item in enumerate(ctx.items_received):
             if index == self.next_expected_item_index:
-                await inventory_helper.grant_received_item(item_id=network_item.item)
+                if not await inventory_helper.grant_received_item(item_id=network_item.item):
+                    # If the item could not be granted for whatever reason, try again next cycle / run
+                    return
                 self.next_expected_item_index = index + 1
                 BaseHelper.debug("Updating last known index, it is now " + str(index))
                 await self.base_helper.write_int_to_ram(DQIXConstants.NEXT_EXPECTED_INDEX, 4, self.next_expected_item_index)
