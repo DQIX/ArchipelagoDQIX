@@ -1,6 +1,7 @@
 from enum import Enum
 from typing import TYPE_CHECKING
 
+from .BaseHelper import WriteAddressGuarded
 from ..Constants import DQIXConstants
 from ..Items import ItemType, DQIXItems, VOCATIONS_BY_ITEM_ID
 from ..helper.BaseHelper import BaseHelper
@@ -87,7 +88,8 @@ class InventoryHelper(BaseHelper):
             case ItemType.EQUIPMENT:
                 return await self.grant_equipment(item_id=item_id)
             case ItemType.BOSS_KEY:
-                return await self.grant_boss_item(item_id=item_id)
+                await self.grant_boss_item(item_id=item_id)
+                return True
             case ItemType.VOCATION:
                 return await self.grant_vocation(item_id=item_id)
             case None:
@@ -131,28 +133,29 @@ class InventoryHelper(BaseHelper):
         self.warning("Tried to grant 0 XP - this should not happen!")
         return True
 
-    async def grant_equipment(self, item_id: int):
+    async def grant_equipment(self, item_id: int) -> bool:
         equipment_type = self.determine_equipment_type(item_id)
 
         match equipment_type:
             case EquipmentType.WEAPONS:
-                await self.give_player_item(DQIXConstants.WEAPONS_TYPE_OFFSET, DQIXConstants.WEAPONS_COUNTS_OFFSET, DQIXConstants.WEAPONS_SEGMENTS, item_id)
+                return await self.give_player_item(DQIXConstants.WEAPONS_TYPE_OFFSET, DQIXConstants.WEAPONS_COUNTS_OFFSET, DQIXConstants.WEAPONS_SEGMENTS, item_id)
             case EquipmentType.SHIELDS:
-                await self.give_player_item(DQIXConstants.SHIELDS_TYPE_OFFSET, DQIXConstants.SHIELDS_COUNTS_OFFSET, DQIXConstants.SHIELDS_SEGMENTS, item_id)
+                return await self.give_player_item(DQIXConstants.SHIELDS_TYPE_OFFSET, DQIXConstants.SHIELDS_COUNTS_OFFSET, DQIXConstants.SHIELDS_SEGMENTS, item_id)
             case EquipmentType.HEADWEAR:
-                await self.give_player_item(DQIXConstants.HEADWEAR_TYPE_OFFSET, DQIXConstants.HEADWEAR_COUNTS_OFFSET, DQIXConstants.HEADWEAR_SEGMENTS, item_id)
+                return await self.give_player_item(DQIXConstants.HEADWEAR_TYPE_OFFSET, DQIXConstants.HEADWEAR_COUNTS_OFFSET, DQIXConstants.HEADWEAR_SEGMENTS, item_id)
             case EquipmentType.TORSO:
-                await self.give_player_item(DQIXConstants.TORSO_TYPE_OFFSET, DQIXConstants.TORSO_COUNTS_OFFSET, DQIXConstants.TORSO_SEGMENTS, item_id)
+                return await self.give_player_item(DQIXConstants.TORSO_TYPE_OFFSET, DQIXConstants.TORSO_COUNTS_OFFSET, DQIXConstants.TORSO_SEGMENTS, item_id)
             case EquipmentType.ARMS:
-                await self.give_player_item(DQIXConstants.ARMS_TYPE_OFFSET, DQIXConstants.ARMS_COUNTS_OFFSET, DQIXConstants.ARMS_SEGMENTS, item_id)
+                return await self.give_player_item(DQIXConstants.ARMS_TYPE_OFFSET, DQIXConstants.ARMS_COUNTS_OFFSET, DQIXConstants.ARMS_SEGMENTS, item_id)
             case EquipmentType.LEGS:
-                await self.give_player_item(DQIXConstants.LEGS_TYPE_OFFSET, DQIXConstants.LEGS_COUNTS_OFFSET, DQIXConstants.LEGS_SEGMENTS, item_id)
+                return await self.give_player_item(DQIXConstants.LEGS_TYPE_OFFSET, DQIXConstants.LEGS_COUNTS_OFFSET, DQIXConstants.LEGS_SEGMENTS, item_id)
             case EquipmentType.FOOTWEAR:
-                await self.give_player_item(DQIXConstants.FOOTWEAR_TYPE_OFFSET, DQIXConstants.FOOTWEAR_COUNTS_OFFSET, DQIXConstants.FOOTWEAR_SEGMENTS, item_id)
+                return await self.give_player_item(DQIXConstants.FOOTWEAR_TYPE_OFFSET, DQIXConstants.FOOTWEAR_COUNTS_OFFSET, DQIXConstants.FOOTWEAR_SEGMENTS, item_id)
             case EquipmentType.ACCESSORIES:
-                await self.give_player_item(DQIXConstants.ACCESSORIES_TYPE_OFFSET, DQIXConstants.ACCESSORIES_COUNTS_OFFSET, DQIXConstants.ACCESSORIES_SEGMENTS, item_id)
+                return await self.give_player_item(DQIXConstants.ACCESSORIES_TYPE_OFFSET, DQIXConstants.ACCESSORIES_COUNTS_OFFSET, DQIXConstants.ACCESSORIES_SEGMENTS, item_id)
             case None:
                 self.warning("Uh-oh, could not determine the equipment type for equipment with ID = {0}. This should not happen, please report this error to the author.".format(item_id))
+                return False
 
     async def grant_boss_item(self, item_id: int):
         monster_id = BestiaryHelper.BOSS_KEYS_TO_MONSTER_ID[item_id]
@@ -181,8 +184,7 @@ class InventoryHelper(BaseHelper):
             old_value = await self.read_int_from_ram(address=amount_address, size=DQIXConstants.ITEM_AMOUNT_SIZE)
             return await self.guarded_write_int_to_ram(address=amount_address, size=DQIXConstants.ITEM_AMOUNT_SIZE, value=min(old_value + 1, 99), current_value=old_value)
         else:
-            await self.write_int_to_ram(address=item_address, size=DQIXConstants.ITEM_TYPE_SIZE, value=item_id)
-            await self.write_int_to_ram(address=amount_address, size=DQIXConstants.ITEM_AMOUNT_SIZE, value=1)
+            return await self.guarded_write_ints_to_ram([WriteAddressGuarded(item_address, DQIXConstants.ITEM_TYPE_SIZE, item_id, DQIXConstants.ITEM_DATA_NO_ITEM), WriteAddressGuarded(amount_address, DQIXConstants.ITEM_AMOUNT_SIZE, 1, 0)])
 
     async def get_character_experiences(self, experience_offset: int):
         addresses = [experience_offset + vocation * 4 for vocation in range(0, 12)]
