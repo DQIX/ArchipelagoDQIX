@@ -29,6 +29,7 @@ class DQIXClient(BizHawkClient):
         self.syncing: bool = False
         self.visited_locations = []
         self.next_expected_item_index = None
+        self.current_cycle = 0
         super().__init__()
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
@@ -79,9 +80,19 @@ class DQIXClient(BizHawkClient):
                     self.syncing = False
                     return
 
-                await self.location_check(ctx)
-                await self.bestiary_check(ctx)
-                await self.process_received_items(ctx)
+                if self.current_cycle == 0:
+                    await self.location_check(ctx)
+                elif self.current_cycle == 1:
+                    await self.bestiary_check(ctx)
+                elif self.current_cycle == 2:
+                    await self.process_received_items(ctx)
+                elif self.current_cycle == 3:
+                    await self.process_inventory_items(ctx)
+
+                self.current_cycle += 1
+
+                if self.current_cycle == 4:
+                    self.current_cycle = 0
 
                 # BaseHelper.debug("Completed one round of location, bestiary and received item checks")
 
@@ -198,3 +209,7 @@ class DQIXClient(BizHawkClient):
                 BaseHelper.debug("Removing Boss with monster ID: " + str(monster_id))
                 if monster_id in self.forbidden_monsters:
                     self.forbidden_monsters.remove(monster_id)
+
+    async def process_inventory_items(self, ctx: "BizHawkClientContext"):
+        inventory_helper = InventoryHelper(ctx, self)
+        await inventory_helper.process_inventory_items()

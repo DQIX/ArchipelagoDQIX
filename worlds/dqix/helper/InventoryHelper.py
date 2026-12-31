@@ -1,23 +1,22 @@
 from enum import Enum
 from typing import TYPE_CHECKING
 
-from .BaseHelper import WriteAddressGuarded
 from ..Constants import DQIXConstants
 from ..Items import ItemType, DQIXItems, VOCATIONS_BY_ITEM_ID
-from ..helper.BaseHelper import BaseHelper
+from ..helper.BaseHelper import BaseHelper, WriteAddressGuarded
 from ..helper.BestiaryHelper import BestiaryHelper
 
 if TYPE_CHECKING:
     # noinspection protected-member
     from worlds._bizhawk.context import BizHawkClientContext
 
-VOCATION_MASKS: dict[str, int] = {
-    "Ranger": 0x0800,  # Bit 11
-    "Luminary": 0x0400,  # Bit 10
-    "Sage": 0x0200,  # Bit 9
-    "Paladin": 0x0100,  # Bit 8
-    "Armamentalist": 0x0080,  # Bit 7
-    "Gladiator": 0x0040,  # Bit 6
+VOCATION_MASKS: dict[int, int] = {
+    22350: 0x0800,  # Bit 11
+    22351: 0x0400,  # Bit 10
+    22352: 0x0200,  # Bit 9
+    22353: 0x0100,  # Bit 8
+    22354: 0x0080,  # Bit 7
+    22355: 0x0040,  # Bit 6
 }
 
 
@@ -78,11 +77,9 @@ class InventoryHelper(BaseHelper):
 
         match item_type:
             case ItemType.GOLD:
-                return await self.grant_gold(item_id=item_id)
-                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
+                return await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
             case ItemType.EXPERIENCE:
-                await self.grant_experience(item_id=item_id)
-                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
+                return await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id)
             case ItemType.IMPORTANT_ITEM:
                 return await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id, skip_duplicates=True)
             case ItemType.COMMON_ITEM:
@@ -90,51 +87,13 @@ class InventoryHelper(BaseHelper):
             case ItemType.EQUIPMENT:
                 return await self.grant_equipment(item_id=item_id)
             case ItemType.BOSS_KEY:
-                await self.grant_boss_item(item_id=item_id)
+                self.update_unlocked_bosses(boss_key=item_id)
                 return await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id, skip_duplicates=True)
             case ItemType.VOCATION:
-                await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id, skip_duplicates=True)
-                return await self.grant_vocation(item_id=item_id)
+                return await self.give_player_item(item_offset=DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, amount_offset=DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, segment_count=DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, item_id=item_id, skip_duplicates=True)
             case None:
                 self.warning("Uh-oh, could not determine the item type for item with ID = {0}. This should not happen, please report this error to the author.".format(item_id))
                 return False
-        return True
-
-    async def grant_gold(self, item_id: int) -> bool:
-        current_gold = await self.read_int_from_ram(address=DQIXConstants.GOLD_AT_HAND, size=DQIXConstants.GOLD_VALUE_SIZE)
-        gold_gained = 0
-        match item_id:
-            case 22360:
-                gold_gained = 50
-            case 22361:
-                gold_gained = 500
-            case 22362:
-                gold_gained = 5000
-            case 22363:
-                gold_gained = 50000
-        return await self.guarded_write_int_to_ram(address=DQIXConstants.GOLD_AT_HAND, size=DQIXConstants.GOLD_VALUE_SIZE, value=min(max(current_gold + gold_gained, 0), 999999999), current_value=current_gold)
-
-    async def grant_experience(self, item_id: int) -> bool:
-        xp_gained = 0
-        match item_id:
-            case 22370:
-                xp_gained = 50
-            case 22371:
-                xp_gained = 4096
-            case 22372:
-                xp_gained = 12288
-            case 22373:
-                xp_gained = 40200
-
-        if xp_gained > 0:
-            char_1_xp = await self.get_character_experiences(experience_offset=DQIXConstants.CHAR_1_VOCATION_EXP_OFFSET)
-            char_2_xp = await self.get_character_experiences(experience_offset=DQIXConstants.CHAR_2_VOCATION_EXP_OFFSET)
-            char_3_xp = await self.get_character_experiences(experience_offset=DQIXConstants.CHAR_3_VOCATION_EXP_OFFSET)
-            char_4_xp = await self.get_character_experiences(experience_offset=DQIXConstants.CHAR_4_VOCATION_EXP_OFFSET)
-
-            return await self.apply_experience([char_1_xp, char_2_xp, char_3_xp, char_4_xp], xp_gained)
-        self.warning("Tried to grant 0 XP - this should not happen!")
-        return True
 
     async def grant_equipment(self, item_id: int) -> bool:
         equipment_type = self.determine_equipment_type(item_id)
@@ -160,8 +119,8 @@ class InventoryHelper(BaseHelper):
                 self.warning("Uh-oh, could not determine the equipment type for equipment with ID = {0}. This should not happen, please report this error to the author.".format(item_id))
                 return False
 
-    async def grant_boss_item(self, item_id: int):
-        monster_id = BestiaryHelper.BOSS_KEYS_TO_MONSTER_ID[item_id]
+    def update_unlocked_bosses(self, boss_key: int) -> None:
+        monster_id = BestiaryHelper.BOSS_KEYS_TO_MONSTER_ID[boss_key]
         self.debug("Removing Boss (from normal receive) with monster ID: " + str(monster_id))
         if monster_id in self.dqix_client.forbidden_monsters:
             self.dqix_client.forbidden_monsters.remove(monster_id)
@@ -197,27 +156,97 @@ class InventoryHelper(BaseHelper):
 
         return dict(zip(addresses, values))
 
-    async def apply_experience(self, all_experiences: list[dict[int, int]], earned_experience: int):
-        write_data = []
-        for char_data in all_experiences:
-            for address, current_xp in char_data.items():
-                new_xp = current_xp + earned_experience
-                write_data.append(WriteAddressGuarded(address, 4, new_xp, current_xp))
+    async def process_inventory_items(self):
+        important_items = await self.read_segments_as_ints_from_ram(DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, DQIXConstants.ITEM_TYPE_SIZE)
+        important_item_counts = await self.read_segments_as_ints_from_ram(DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, DQIXConstants.ITEM_AMOUNT_SIZE)
+        updated_items = []
+        updated_item_counts = []
 
-        return await self.guarded_write_ints_to_ram(write_data)
+        gold_gained = 0
+        xp_gained = 0
+        unlocked_vocations = []
 
-    async def grant_vocation(self, item_id: int) -> bool:
-        data = await self.read_int_from_ram(DQIXConstants.UNLOCKABLE_VOCATIONS_OFFSET, 2)
-        new_data = data
+        for index, item in enumerate(important_items):
+            if item == DQIXConstants.ITEM_DATA_NO_ITEM:
+                continue
+            processed_item = False
+            # Gold items
+            if item == 22360:
+                gold_gained += important_item_counts[index] * 50
+                processed_item = True
+            elif item == 22361:
+                gold_gained += important_item_counts[index] * 500
+                processed_item = True
+            elif item == 22362:
+                gold_gained += important_item_counts[index] * 5000
+                processed_item = True
+            elif item == 22363:
+                gold_gained += important_item_counts[index] * 50000
+                processed_item = True
+            # Experience items
+            elif item == 22370:
+                xp_gained += important_item_counts[index] * 50
+                processed_item = True
+            elif item == 22371:
+                xp_gained += important_item_counts[index] * 4096
+                processed_item = True
+            elif item == 22372:
+                xp_gained += important_item_counts[index] * 12288
+                processed_item = True
+            elif item == 22373:
+                xp_gained += important_item_counts[index] * 40200
+                processed_item = True
+            elif item in [22350, 22351, 22352, 22353, 22354, 22355]:
+                unlocked_vocations.append(item)
+                processed_item = True
 
-        target_vocation: str = VOCATIONS_BY_ITEM_ID[item_id]
+            if not processed_item:
+                updated_items.append(item)
+                updated_item_counts.append(important_item_counts[index])
 
-        for vocation, mask in VOCATION_MASKS.items():
-            unlocked = bool(data & mask)
-            if vocation == target_vocation and not unlocked:
-                self.info("Unlocking vocation: " + target_vocation)
-            self.debug(f"Vocation Unlock - {vocation}: {'Yes' if unlocked else 'No'}")
+        writes_list: list[WriteAddressGuarded] = []
 
-        new_data |= VOCATION_MASKS[target_vocation]
+        if gold_gained > 0:
+            current_gold = await self.read_int_from_ram(DQIXConstants.GOLD_AT_HAND, DQIXConstants.GOLD_VALUE_SIZE)
+            writes_list.append(WriteAddressGuarded(DQIXConstants.GOLD_AT_HAND, DQIXConstants.GOLD_VALUE_SIZE, min(current_gold + gold_gained, 999999999), current_gold))
 
-        return await self.guarded_write_int_to_ram(DQIXConstants.UNLOCKABLE_VOCATIONS_OFFSET, 2, new_data, data)
+        if xp_gained > 0:
+            char_1_xp = await self.get_character_experiences(experience_offset=DQIXConstants.CHAR_1_VOCATION_EXP_OFFSET)
+            char_2_xp = await self.get_character_experiences(experience_offset=DQIXConstants.CHAR_2_VOCATION_EXP_OFFSET)
+            char_3_xp = await self.get_character_experiences(experience_offset=DQIXConstants.CHAR_3_VOCATION_EXP_OFFSET)
+            char_4_xp = await self.get_character_experiences(experience_offset=DQIXConstants.CHAR_4_VOCATION_EXP_OFFSET)
+
+            for char_data in [char_1_xp, char_2_xp, char_3_xp, char_4_xp]:
+                for address, current_xp in char_data.items():
+                    new_xp = current_xp + xp_gained
+                    writes_list.append(WriteAddressGuarded(address, 4, new_xp, current_xp))
+
+        if len(unlocked_vocations) > 0:
+            data = await self.read_int_from_ram(DQIXConstants.UNLOCKABLE_VOCATIONS_OFFSET, 2)
+            new_data = data
+
+            for vocation_item, mask in VOCATION_MASKS.items():
+                unlocked = bool(data & mask)
+                if vocation_item in unlocked_vocations and not unlocked:
+                    target_vocation: str = VOCATIONS_BY_ITEM_ID[vocation_item]
+                    self.info("Unlocking vocation: " + target_vocation)
+                self.debug(f"Vocation Unlock - {vocation_item}: {'Yes' if unlocked else 'No'}")
+
+                new_data |= VOCATION_MASKS[vocation_item]
+
+            writes_list.append(WriteAddressGuarded(DQIXConstants.UNLOCKABLE_VOCATIONS_OFFSET, 2, new_data, data))
+
+        if len(writes_list) == 0:
+            return
+
+        missing_item_count = DQIXConstants.IMPORTANT_ITEMS_SEGMENTS - len(updated_items)
+        updated_items.extend([DQIXConstants.ITEM_DATA_NO_ITEM for _ in range(missing_item_count)])
+        updated_item_counts.extend([0 for _ in range(missing_item_count)])
+
+        for index, item in enumerate(updated_items):
+            type_address = DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET + 2 * index
+            amount_address = DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET + 1 * index
+            writes_list.append(WriteAddressGuarded(type_address, 2, item, important_items[index]))
+            writes_list.append(WriteAddressGuarded(amount_address, 2, 0, important_item_counts[index]))
+
+        await self.guarded_write_ints_to_ram(writes_list)
