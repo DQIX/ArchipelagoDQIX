@@ -192,12 +192,12 @@ class InventoryHelper(BaseHelper):
 
         return dict(zip(addresses, values))
 
-    async def apply_experience(self, all_experiences: list[dict[str, int]], earned_experience: int):
+    async def apply_experience(self, all_experiences: list[dict[int, int]], earned_experience: int):
         write_data = []
         for char_data in all_experiences:
             for address, current_xp in char_data.items():
                 new_xp = current_xp + earned_experience
-                write_data.append((address, 4, new_xp, current_xp))
+                write_data.append(WriteAddressGuarded(address, 4, new_xp, current_xp))
 
         return await self.guarded_write_ints_to_ram(write_data)
 
