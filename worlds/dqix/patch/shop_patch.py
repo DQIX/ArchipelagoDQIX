@@ -2,6 +2,7 @@ import json
 import logging
 import zipfile
 from copy import deepcopy
+from logging import Logger
 from random import Random
 from typing import TYPE_CHECKING, Dict, List
 
@@ -13,6 +14,8 @@ from ..options import RandomizeShops, ShopPrices
 
 if TYPE_CHECKING:
     from .. import DQIXPatch
+
+logger: Logger = logging.getLogger("Client")
 
 
 def write_patch(patch_instance: "DQIXPatch", opened_zipfile: zipfile.ZipFile) -> None:
@@ -60,7 +63,7 @@ def get_backup_item(shop_type: int, current_items: List[int], world_random: Rand
     replacements = [item for item in replacements if item not in current_items]
 
     if len(replacements) == 0:
-        logging.warning("Could not fill shop with replacements - this should not usually happen.", shop_type, current_items)
+        logger.warning("Could not fill shop with replacements - this should not usually happen.", shop_type, current_items)
         return 0
 
     return world_random.choice(replacements)
@@ -69,7 +72,7 @@ def get_backup_item(shop_type: int, current_items: List[int], world_random: Rand
 def get_random_valid_item(item_pool: Dict[int, int], existing_items: List[int], world_random: Random, shop_type: int) -> int:
     allowed_items = {k: v for k, v in item_pool.items() if k not in existing_items}
     if len(allowed_items) == 0:
-        logging.warning("No allowed items remain - Shop will be have filler items")
+        logger.warning("No allowed items remain - Shop will be have filler items")
         return get_backup_item(shop_type, existing_items, world_random)
     return world_random.choice(list(allowed_items.keys()))
 
@@ -91,7 +94,7 @@ def fill_shops_with_items(all_items: Dict[int, int], all_shops: Dict[int, ShopCo
         for item, amount in sorted(all_items.items(), key=lambda single_item: single_item[1], reverse=True):
             if amount >= len(unfilled_shops):
                 if amount > len(unfilled_shops):
-                    logging.warning("{} shops left to place {} copies of item {} - ignoring the extras".format(len(unfilled_shops), amount, item))
+                    logger.warning("{} shops left to place {} copies of item {} - ignoring the extras".format(len(unfilled_shops), amount, item))
                 # Item needs to be force-filled into all remaining shops
                 force_filled_shop = True
                 for shop_id in unfilled_shops:
@@ -116,8 +119,8 @@ def fill_shops_with_items(all_items: Dict[int, int], all_shops: Dict[int, ShopCo
                     all_items.pop(new_item)
                 shuffled_shops[shop_to_fill].items.append(new_item)
     if all_items:
-        logging.warning("Still items left after filled all shops - something went wrong!")
-        logging.warning("Remaining items in pool: " + str(all_items))
+        logger.warning("Still items left after filled all shops - something went wrong!")
+        logger.warning("Remaining items in pool: " + str(all_items))
     for shop_id, shop in shuffled_shops.items():
         missing_item_count = shop.item_count - len(shop.items)
         if missing_item_count > 0:
@@ -255,6 +258,8 @@ def randomize_shops(world_random: Random, randomization_type: int) -> Dict[int, 
 
 def randomize_shop_price_modifiers(world_random: Random, randomize_shop_price: int, min_price: int, max_price: int) -> dict[int, int]:
     shops_with_price_modifier: Dict[int, int] = {}
+    shop_price_modifier: int = 100
+
     if randomize_shop_price == ShopPrices.option_global_shared:
         shop_price_modifier: int = world_random.randint(min_price, max_price)
 
