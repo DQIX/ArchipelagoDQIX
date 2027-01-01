@@ -1,10 +1,13 @@
 from enum import Enum
-from typing import Dict, NamedTuple, Optional, List
+from typing import Dict, NamedTuple, Optional, List, TYPE_CHECKING
 
 from BaseClasses import ItemClassification, Item
 from Options import OptionError
 from .options import DQIXOptions, EndBoss
 from .patch.items_patch import NewItemData
+
+if TYPE_CHECKING:
+    from . import DragonQuestIX
 
 
 class DQIXItem(Item):
@@ -93,8 +96,9 @@ class DQIXItems:
 
 
     @staticmethod
-    def generate_custom_item_definitions(options: DQIXOptions):
+    def generate_custom_item_definitions(world:"DragonQuestIX"):
         items = []
+        options:DQIXOptions = world.options
 
         # Thief's Key
         boss_key_template_code = 22042
@@ -123,7 +127,18 @@ class DQIXItems:
             name = f"Money Bag ({size})"
             name_plural = f"Money Bags ({size})"
             item = DQIXItems.all_items_dict[name]
-            items.append(NewItemData(item_id=item.code, source=experience_template_id, name=name, name_plural=name_plural, description=f"Grants a {size} amount of gold",sorting_rank=item.code, localized_sorting_rank=item.code))
+            items.append(NewItemData(item_id=item.code, source=experience_template_id, name=name, name_plural=name_plural, description=f"Grants a {size} amount of gold", sorting_rank=item.code, localized_sorting_rank=item.code))
+
+        # noinspection bad-assignment
+        multiworld_items: list[Item] = list(dict.fromkeys([loc.item for loc in world.multiworld.get_filled_locations(world.player) if loc.item is not None and world.player != loc.item.player]))
+        MAX_ITEM_NAME_LENGTH = 10
+        next_ap_item_id = 22380
+        # Benevolessence
+        ap_template_item = 22159
+        for i, mw_item in enumerate(multiworld_items):
+            name = f"AP | {mw_item.name[:MAX_ITEM_NAME_LENGTH]}"
+            description = f"{mw_item.name} - an item from the world known as \"{mw_item.game}\", owned by \"{world.multiworld.get_player_name(mw_item.player)}\""
+            items.append(NewItemData(item_id=next_ap_item_id, source=ap_template_item, name=name, name_plural=name, description=description, sorting_rank=next_ap_item_id, localized_sorting_rank=next_ap_item_id))
 
         return items
 

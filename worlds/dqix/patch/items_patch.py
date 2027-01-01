@@ -84,7 +84,7 @@ def _add_item_definitions(rom: Rom, item_data: list[NewItemData], master: bool =
             new_item.packed_index_and_flags = (next_list_index << 12) | 0x801
 
             definitions.normal_records.append(new_item)
-            definitions.string_pool_data += item.name.encode("ascii") + b'\x00'
+            definitions.string_pool_data += item.name.encode("utf-8") + b'\x00'
 
             important_item_count = struct.unpack("<H", definitions.category_counts[0x12:0x14])[0]
             important_item_count += 1

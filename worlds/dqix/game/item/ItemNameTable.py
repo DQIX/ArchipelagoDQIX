@@ -44,10 +44,10 @@ class ItemNameTable:
                 new_record.item_id = new_id
 
                 new_record.singular_offset = len(self.string_pool)
-                self.string_pool += singular.encode("ascii") + b'\x00'
+                self.string_pool += singular.encode("utf-8") + b'\x00'
 
                 new_record.plural_offset = len(self.string_pool)
-                self.string_pool += plural.encode("ascii") + b'\x00'
+                self.string_pool += plural.encode("utf-8") + b'\x00'
 
                 self.records.append(new_record)
                 return

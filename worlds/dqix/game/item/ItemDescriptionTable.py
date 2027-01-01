@@ -46,4 +46,4 @@ class ItemDescriptionTable:
         record.description_offset = len(self.string_pool)
 
         self.records.append(record)
-        self.string_pool += description.encode("ascii") + b'\x00'
+        self.string_pool += description.encode("utf-8") + b'\x00'

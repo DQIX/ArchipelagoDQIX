@@ -64,7 +64,7 @@ class PatchMethods:
 
         procedures.append("items_patch")
 
-        patch.new_custom_items = DQIXItems.generate_custom_item_definitions(patch.world.options)
+        patch.new_custom_items = DQIXItems.generate_custom_item_definitions(patch.world)
         items_patch.write_patch(patch, opened_zipfile)
 
         opened_zipfile.writestr("procedures.txt", "\n".join(procedures))
