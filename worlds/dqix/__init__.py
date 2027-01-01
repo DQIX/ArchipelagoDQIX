@@ -10,12 +10,11 @@ from rule_builder.rules import Has, Rule
 from worlds.AutoWorld import World, WebWorld
 # noinspection unused-imports
 from .Client import DQIXClient
-from .Items import DQIXItems, DQIXItem, all_items, ItemType
+from .Items import DQIXItems, DQIXItem, all_items
 from .Locations import all_locations_dict
 from .Regions import Regions
 from .Rom import DQIXPatch
 from .game.loot.LootContainer import LootType
-from .helper.InventoryHelper import InventoryHelper
 from .options import EndBoss, DQIXOptions, ShopPrices
 
 
@@ -117,19 +116,11 @@ class DragonQuestIX(World):
 
         raise OptionError(f"Invalid option for `target_boss`: " + str(self.options.end_boss.value))
 
-
     def generate_red_chest_data(self) -> dict[int, dict[str, int]]:
         data = {}
         chest_locations = [loc for loc in self.multiworld.get_filled_locations(self.player) if loc.address is not None and loc.address >= 1000000]
+        content_type = LootType.ITEM
         for location in chest_locations:
-            item_type = InventoryHelper.determine_item_type(location.item.code)
-            if item_type is None or item_type in [ItemType.BOSS_KEY, ItemType.EXPERIENCE]:
-                content_type = LootType.NOTHING
-            elif item_type == ItemType.GOLD:
-                content_type = LootType.GOLD
-            else:
-                content_type = LootType.ITEM
-
             data[location.address] = {
                 "item_id": location.item.code,
                 "content_type": content_type,

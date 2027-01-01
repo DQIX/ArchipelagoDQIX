@@ -36,11 +36,13 @@ def patch_red_chests(rom: Rom, data: dict[str, dict[str, int]]):
                 chest = LootContainer(instruction)
                 if chest.get_container_type() == LootContainerType.RED_CHEST:
                     logging.warning(f"-- Contains red chest with ID of {chest.get_id()} and default contents {chest.get_item_or_rank()} of type {chest.get_loot_type()}")
-                    chest_data: dict[str, int] = data[str(1000000 + chest.get_id())]
-                    chest.set_item_or_rank(chest_data["item_id"])
-                    chest.set_loot_type(chest_data["content_type"])
-                    chest.set_locked(False)
-                    instruction = chest.to_instruction()
+                    chest_id = str(1000000 + chest.get_id())
+                    if chest_id in data:
+                        chest_data: dict[str, int] = data[chest_id]
+                        chest.set_item_or_rank(chest_data["item_id"])
+                        chest.set_loot_type(chest_data["content_type"])
+                        chest.set_locked(False)
+                        instruction = chest.to_instruction()
 
             updated_instructions.append(instruction)
 
