@@ -6,7 +6,8 @@ from Utils import Version
 from settings import get_settings
 from worlds.Files import APAutoPatchInterface
 from .options import RandomizeShops, RandomizeSkills, ShopPrices
-from .patch import base_patch, shop_patch, skill_patch, loot_patch
+from .patch import base_patch, shop_patch, skill_patch, items_patch
+from .Items import DQIXItems
 
 if TYPE_CHECKING:
     from ..dqix import DragonQuestIX
@@ -18,6 +19,8 @@ class DQIXPatch(APAutoPatchInterface):
     result_file_ending = ".nds"
     DQIX_HASH: str = "3a63438fff7db282fa3133e8fd020e85"
     PATCH_VERSION = Version(1, 1, 0)
+
+    new_custom_items: list[items_patch.NewItemData]
 
     def __init__(self, path: str, player=None, player_name="", world=None):
         self.world: "DragonQuestIX" = world
@@ -60,6 +63,11 @@ class PatchMethods:
             procedures.append("skill_patch")
             skill_patch.write_patch(patch, opened_zipfile)
 
+        procedures.append("items_patch")
+
+        patch.new_custom_items = DQIXItems.generate_custom_item_definitions(patch.world.options)
+        items_patch.write_patch(patch, opened_zipfile)
+
         procedures.append("loot_patch")
         loot_patch.write_patch(patch, opened_zipfile)
 
@@ -91,11 +99,11 @@ class PatchMethods:
             "base_patch": base_patch.patch,
             "shop_patch": shop_patch.patch,
             "skill_patch": skill_patch.patch,
+            "items_patch": items_patch.patch.
             "loot_patch": loot_patch.patch
         }
 
-        base_data = get_base_rom_bytes()
-        rom = apnds_rom.Rom.from_bytes(base_data)
+        rom = apnds_rom.Rom.from_bytes(get_base_rom_bytes())
         procedures: list[str] = str(
             patch.get_file("procedures.txt"), "utf-8"
         ).splitlines()
@@ -124,7 +132,6 @@ class PatchMethods:
         if file not in patch.files:
             patch.read()
         return file in patch.files
-
 
 def get_base_rom_bytes() -> bytes:
     with open(get_settings().dqix_options.rom_file, "rb") as infile:

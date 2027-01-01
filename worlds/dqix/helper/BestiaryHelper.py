@@ -4,6 +4,7 @@ from worlds.dqix.Constants import DQIXConstants
 from worlds.dqix.helper.BaseHelper import BaseHelper
 
 if TYPE_CHECKING:
+    # noinspection protected-member
     from worlds._bizhawk.context import BizHawkClientContext
 
 
@@ -50,33 +51,31 @@ class BestiaryHelper(BaseHelper):
         "Corvus (II)": 277,
     }
 
-    BOSS_KEYS_TO_MONSTER_ID = {
-        50000: 300,
-        50001: 301,
-        50002: 302,
-        50003: 303,
-        50004: 304,
-        50005: 305,
-        50006: 306,
-        50007: 307,
-        50008: 308,
-        50009: 309,
-        50010: 310,
-        50011: 311,
-        50012: 312,
-        50013: 313,
-        50014: 314,
-        50015: 315,
-        50016: 317,
-        50017: 344,
-        50018: 345,
-        50019: 346,
-        50020: 318,
-        50021: 319,
-        50022: 320,
+    BOSS_KEYS_TO_MONSTER_ID: dict[int, int] = {
+        22291: 300,
+        22292: 301,
+        22293: 302,
+        22294: 303,
+        22295: 304,
+        22296: 305,
+        22297: 306,
+        22298: 307,
+        22299: 308,
+        22300: 309,
+        22301: 310,
+        22302: 311,
+        22303: 312,
+        22304: 313,
+        22305: 314,
+        22306: 315,
+        22307: 317,
+        22308: 344,
+        22309: 345,
+        22310: 346,
+        22311: 319,
+        22312: 318,
+        22313: 320,
     }
-
-    STARTING_FORBIDDEN_MONSTERS = [300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 317, 344, 345, 346, 318, 319, 320]
 
     def __init__(self, ctx: "BizHawkClientContext"):
         super().__init__(ctx)
@@ -89,11 +88,9 @@ class BestiaryHelper(BaseHelper):
 
         data = await self.read_int_from_ram(address=target_address, size=4)
 
-        bin_str = '{:032b}'.format(data)
-
-        defeated_count = int(bin_str[22:32], 2)  # 10 bits, max 999
-        eye_for_trouble = int(bin_str[21:22], 2)  # 1 bit, max 1
-        normal_drop_count = int(bin_str[7:14], 2)  # 7 bits, max 99
-        rare_drop_count = int(bin_str[14:21], 2)  # 7 bits, max 99
+        defeated_count = data & 0x3FF  # 10 bits, max 999
+        eye_for_trouble = (data >> 10) & 0x01  # 1 bit, max 1
+        normal_drop_count = (data >> 18) & 0x7F  # 7 bits, max 99
+        rare_drop_count = (data >> 11) & 0x7F  # 7 bits, max 99
 
         return BeastiaryEntry(defeated_count, bool(eye_for_trouble), normal_drop_count, rare_drop_count)

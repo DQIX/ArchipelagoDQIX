@@ -11,13 +11,15 @@ Compatibility: tested on the supplied European archive corpus. This module is
 not a general Nintendo DS ROM editor and does not validate game asset formats.
 """
 import argparse
-import json
-import sys
-import struct
-import zlib
 import heapq
 import itertools
+import json
+import struct
+import sys
 import warnings
+import zlib
+from bisect import bisect_left
+from collections import defaultdict
 from pathlib import Path
 
 
@@ -192,32 +194,71 @@ def decode_region(region):
 
 
 def lz_encode(data):
-    """Encode headerless Nintendo LZ10 with a bounded greedy match search."""
-    out=bytearray()
-    i=0
-    while i<len(data):
-        flag_pos=len(out);out.append(0)
-        for bit in range(7,-1,-1):
-            if i>=len(data):break
-            best_len=0;best_dist=0
-            start=max(0,i-4096)
-            # Search recent occurrences first; overlap is valid for LZ10.
-            for j in range(i-1,start-1,-1):
-                if data[j]!=data[i]:continue
-                n=1
-                while n<18 and i+n<len(data) and data[j+n]==data[i+n]:n+=1
-                if n>best_len:
-                    best_len=n;best_dist=i-j
-                    if n==18:break
-            if best_len>=3:
-                out[flag_pos]|=1<<bit
-                d=best_dist-1
-                out.extend((((best_len-3)<<4)|(d>>8),d&255))
-                i+=best_len
-            else:
-                out.append(data[i]);i+=1
-    return bytes(out)
+    """Encode headerless Nintendo LZ10 using indexed matches."""
+    data = bytes(data)
+    size = len(data)
 
+    positions = defaultdict(list)
+
+    for i in range(size - 2):
+        positions[data[i:i + 3]].append(i)
+
+    out = bytearray()
+    i = 0
+
+    while i < size:
+        flag_pos = len(out)
+        out.append(0)
+
+        for bit in range(7, -1, -1):
+            if i >= size:
+                break
+
+            best_len = 0
+            best_dist = 0
+
+            if i + 3 <= size:
+                candidates = positions[data[i:i + 3]]
+
+                k = bisect_left(candidates, i) - 1
+                start = max(0, i - 4096)
+
+                while k >= 0 and candidates[k] >= start:
+                    j = candidates[k]
+                    n = 3
+
+                    while (
+                            n < 18
+                            and i + n < size
+                            and data[j + n] == data[i + n]
+                    ):
+                        n += 1
+
+                    if n > best_len:
+                        best_len = n
+                        best_dist = i - j
+
+                        if n == 18:
+                            break
+
+                    k -= 1
+
+            if best_len >= 3:
+                out[flag_pos] |= 1 << bit
+
+                d = best_dist - 1
+
+                out.extend((
+                    ((best_len - 3) << 4) | (d >> 8),
+                    d & 255
+                ))
+
+                i += best_len
+            else:
+                out.append(data[i])
+                i += 1
+
+    return bytes(out)
 
 def rle_encode(data):
     """Encode bytes using headerless Nintendo RLE."""
@@ -308,7 +349,7 @@ class GPC2:
             valid_spans=all(self.data_start<=a<bnd<=len(b) for a,bnd in spans)
             no_overlap=all(spans[j-1][1]<=spans[j][0] for j in range(1,len(spans)))
             if (all(entries[i][0]<entries[i+1][0] for i in range(len(entries)-1))
-                and valid_spans and no_overlap):
+                    and valid_spans and no_overlap):
                 self.index_codec=codec;self.entries=entries
                 if codec.startswith('huff'):self.index_tree=index_bytes[:(index_bytes[0]+1)*2]
                 break
@@ -630,7 +671,7 @@ def main(argv=None):
                 archive.replace(args.member, Path(args.file).read_bytes())
             elif args.cmd == 'add':
                 archive.add(args.member, Path(args.file).read_bytes(),
-                      codec=CODEC_NAMES[args.codec] if args.codec else None)
+                            codec=CODEC_NAMES[args.codec] if args.codec else None)
             elif args.cmd == 'remove':
                 for member_name in args.members:
                     archive.remove(member_name)

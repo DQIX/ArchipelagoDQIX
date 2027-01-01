@@ -1,15 +1,16 @@
-from typing import TYPE_CHECKING, Optional, List, Dict
+from typing import TYPE_CHECKING, Optional, List
 
 # noinspection protected-member
 import worlds._bizhawk as bizhawk
 from NetUtils import NetworkItem, ClientStatus
 # noinspection protected-member
 from worlds._bizhawk.client import BizHawkClient
-from worlds.dqix.Constants import DQIXConstants
-from worlds.dqix.helper.BaseHelper import BaseHelper
-from worlds.dqix.helper.BestiaryHelper import BestiaryHelper
-from worlds.dqix.helper.InventoryHelper import InventoryHelper
 from .Rom import DQIXPatch  # type: ignore[unused-imports]
+from ..dqix.Constants import DQIXConstants
+from ..dqix.helper.BaseHelper import BaseHelper
+from ..dqix.helper.BestiaryHelper import BestiaryHelper
+from ..dqix.helper.InventoryHelper import InventoryHelper
+from ..dqix.options import EndBoss
 
 if TYPE_CHECKING:
     # noinspection protected-member
@@ -22,15 +23,13 @@ class DQIXClient(BizHawkClient):
     system = "NDS"
     patch_suffix = ".apdqix"
 
-    next_expected_item_index = None
-
     def __init__(self):
         self.boss_list_updated = False
-        self.forbidden_monsters = BestiaryHelper.STARTING_FORBIDDEN_MONSTERS
-        self.syncing = False
-        self.current_money = None
+        self.forbidden_monsters: list[int] = list(BestiaryHelper.BOSS_KEYS_TO_MONSTER_ID.values())
+        self.syncing: bool = False
         self.visited_locations = []
-        self.printed_boss_stats = False
+        self.next_expected_item_index = None
+        self.current_cycle = 0
         super().__init__()
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
@@ -62,8 +61,6 @@ class DQIXClient(BizHawkClient):
                 assert self.base_helper is not None
 
             if await self.is_ready_and_in_game():
-                await bizhawk.set_message_interval(ctx=ctx.bizhawk_ctx, value=5)
-
                 saved_expected_index = await self.base_helper.read_int_from_ram(DQIXConstants.NEXT_EXPECTED_INDEX, 4)
                 # If no previous value is known, use the value loaded from the save
                 if self.next_expected_item_index is None:
@@ -77,14 +74,25 @@ class DQIXClient(BizHawkClient):
                 if self.syncing:
                     sync_msg = [{'cmd': 'Sync'}]
                     if ctx.locations_checked:
+                        # noinspection bad-argument-type
                         sync_msg.append({"cmd": "LocationChecks", "locations": list(ctx.locations_checked)})
                     await ctx.send_msgs(sync_msg)
                     self.syncing = False
-                    pass
+                    return
 
-                await self.location_check(ctx)
-                await self.bestiary_check(ctx)
-                await self.received_items_check(ctx)
+                if self.current_cycle == 0:
+                    await self.location_check(ctx)
+                elif self.current_cycle == 1:
+                    await self.bestiary_check(ctx)
+                elif self.current_cycle == 2:
+                    await self.process_received_items(ctx)
+                elif self.current_cycle == 3:
+                    await self.process_inventory_items(ctx)
+
+                self.current_cycle += 1
+
+                if self.current_cycle == 4:
+                    self.current_cycle = 0
 
                 # BaseHelper.debug("Completed one round of location, bestiary and received item checks")
 
@@ -118,23 +126,20 @@ class DQIXClient(BizHawkClient):
         # BaseHelper.debug("Begin: Checking Locations")
         current_location = await self.base_helper.read_int_from_ram(address=DQIXConstants.CURRENT_MAP, size=2)
         if current_location not in self.visited_locations:
+            self.visited_locations.append(current_location)
             await ctx.check_locations([current_location])
         # BaseHelper.debug("End: Checking Locations")
 
-    async def received_items_check(self, ctx: "BizHawkClientContext"):
+    async def process_received_items(self, ctx: "BizHawkClientContext"):
         assert self.base_helper is not None
         # BaseHelper.debug("Begin: Checking Received Items")
         network_item: NetworkItem
         inventory_helper = InventoryHelper(ctx=ctx, dqix_client=self)
         for index, network_item in enumerate(ctx.items_received):
             if index == self.next_expected_item_index:
-                if ctx.slot == network_item.player:
-                    display_message = "Found your own \"{0}\"".format(ctx.item_names.lookup_in_game(network_item.item))
-                else:
-                    display_message = "{0} found your \"{1}\"".format(ctx.player_names[network_item.player], ctx.item_names.lookup_in_game(network_item.item))
-                BaseHelper.debug("Received item message: " + display_message)
-                await bizhawk.display_message(ctx.bizhawk_ctx, display_message)
-                await inventory_helper.grant_received_item(item_id=network_item.item)
+                if not await inventory_helper.grant_received_item(item_id=network_item.item):
+                    # If the item could not be granted for whatever reason, try again next cycle / run
+                    return
                 self.next_expected_item_index = index + 1
                 BaseHelper.debug("Updating last known index, it is now " + str(index))
                 await self.base_helper.write_int_to_ram(DQIXConstants.NEXT_EXPECTED_INDEX, 4, self.next_expected_item_index)
@@ -152,11 +157,11 @@ class DQIXClient(BizHawkClient):
 
         target_boss_option = ctx.slot_data["end_boss"]
         match target_boss_option:
-            case 0:
+            case EndBoss.option_master_of_nuun:
                 final_boss_data = await bestiary_helper.get_monster_data(BestiaryHelper.BOSSES.get("Master of Nu'un"))
-            case 1:
+            case EndBoss.option_greygnarl:
                 final_boss_data = await bestiary_helper.get_monster_data(BestiaryHelper.BOSSES.get("Greygnarl"))
-            case 2:
+            case EndBoss.option_corvus:
                 final_boss_data = await bestiary_helper.get_monster_data(BestiaryHelper.BOSSES.get("Corvus (II)"))
             case _:
                 final_boss_data = None
@@ -186,18 +191,25 @@ class DQIXClient(BizHawkClient):
                         BaseHelper.debug("Could not update MP at address {} - MP changed while updating from original: {}".format(char_mp_address, char_mp))
 
             for char_status_address in [DQIXConstants.CHAR_1_BATTLE_STATUS, DQIXConstants.CHAR_2_BATTLE_STATUS, DQIXConstants.CHAR_3_BATTLE_STATUS, DQIXConstants.CHAR_4_BATTLE_STATUS]:
-                char_status = await self.base_helper.read_int_from_ram(char_status_address, 1)
-                status_as_bit_list = list(format(char_status, '08b'))
-                # If not already dead
-                if status_as_bit_list[7] != "1":
-                    status_as_bit_list[4] = "1"
-                    if await self.base_helper.guarded_write_int_to_ram(char_status_address, 1, int("".join(status_as_bit_list), 2), char_status) is None:
-                        BaseHelper.debug("Could not update Character Status at address {} - Status changed while updating from original: {}".format(char_mp_address, char_status))
+                current_status = await self.base_helper.read_int_from_ram(char_status_address, 1)
+                # If not already dead or paralyzed, combined flag of 0x01 and 0x08
+                if not (current_status & 0x09):
+                    # Set paralyzed
+                    new_status = current_status | 0x08
+                    if await self.base_helper.guarded_write_int_to_ram(char_status_address, 1, new_status, current_status) is None:
+                        BaseHelper.debug("Could not update Character Status at address {} - Status changed while updating from original: {}".format(char_status_address, current_status))
 
     def update_boss_list(self, items_received: List[NetworkItem]):
+        boss_key_item_ids = BestiaryHelper.BOSS_KEYS_TO_MONSTER_ID.keys()
+        lowest_boss_key_id = min(boss_key_item_ids)
+        highest_boss_key_id = max(boss_key_item_ids)
         for _, network_item in enumerate(items_received):
-            if 50000 <= network_item.item <= 50022:
+            if lowest_boss_key_id <= network_item.item <= highest_boss_key_id:
                 monster_id = BestiaryHelper.BOSS_KEYS_TO_MONSTER_ID[network_item.item]
                 BaseHelper.debug("Removing Boss with monster ID: " + str(monster_id))
                 if monster_id in self.forbidden_monsters:
                     self.forbidden_monsters.remove(monster_id)
+
+    async def process_inventory_items(self, ctx: "BizHawkClientContext"):
+        inventory_helper = InventoryHelper(ctx, self)
+        await inventory_helper.process_inventory_items()
