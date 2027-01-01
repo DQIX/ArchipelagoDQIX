@@ -10,8 +10,8 @@ from rule_builder.rules import Has, Rule
 from worlds.AutoWorld import World, WebWorld
 # noinspection unused-imports
 from .Client import DQIXClient
-from .Items import DQIXItems, DQIXItem, all_items, all_items_dict, ItemType
-from .Locations import DQIXLocation, all_locations_dict, all_locations_by_region
+from .Items import DQIXItems, DQIXItem, all_items, ItemType
+from .Locations import all_locations_dict
 from .Regions import Regions
 from .Rom import DQIXPatch
 from .game.loot.LootContainer import LootType

@@ -45,7 +45,7 @@ class Regions:
         region_quarantomb.add_event(location_name="Boss: Ragin' Contagion", item_name="Defeated Ragin' Contagion", rule=Has("Boss Key: Ragin' Contagion"))
         self.world.create_entrance(region_coffinwell, region_quarantomb)
 
-        region_observatory = self.create_region_with_locations(region_name="Observatory")
+        region_observatory = self.create_region_with_locations(region_name="Observatory (after attack)")
         self.world.create_entrance(region_coffinwell, region_observatory, Has("Defeated Ragin' Contagion") & HasFromListUnique(*VOCATION_ITEMS, count=3, options=[OptionFilter(EndBoss, EndBoss.option_master_of_nuun)], filtered_resolution=True) & HasFromListUnique(*VOCATION_ITEMS, count=2, options=[OptionFilter(EndBoss, EndBoss.option_greygnarl), OptionFilter(EndBoss, EndBoss.option_corvus)], filtered_resolution=True))
 
         region_alltrades_abbey = self.create_region_with_locations(region_name="Alltrades Abbey")

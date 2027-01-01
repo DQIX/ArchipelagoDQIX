@@ -6,7 +6,7 @@ from Utils import Version
 from settings import get_settings
 from worlds.Files import APAutoPatchInterface
 from .options import RandomizeShops, RandomizeSkills, ShopPrices
-from .patch import base_patch, shop_patch, skill_patch, items_patch
+from .patch import base_patch, shop_patch, skill_patch, items_patch, loot_patch
 from .Items import DQIXItems
 
 if TYPE_CHECKING:
@@ -99,7 +99,7 @@ class PatchMethods:
             "base_patch": base_patch.patch,
             "shop_patch": shop_patch.patch,
             "skill_patch": skill_patch.patch,
-            "items_patch": items_patch.patch.
+            "items_patch": items_patch.patch,
             "loot_patch": loot_patch.patch
         }
 
