@@ -7,6 +7,7 @@ import zipfile
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from ..apnds.lz import decompress_code, compress_code
 from ..apnds.rom import Rom
 from ..game.item.ItemBattleParametersTable import ItemBattleParametersTable
 from ..game.item.ItemDefinitionTable import ItemDefinitionTable
@@ -49,6 +50,35 @@ def increase_equipment_heap(rom: Rom, item_count: int):
     rom.arm9_overlays[5] = overlay5
 
 
+def increase_inventory_heap(rom: Rom, items:list[NewItemData]):
+    BASE_HEAP_USAGE = 0x2F74
+    ORIGINAL_HEAP_SIZE = 0x3C00
+
+    required = BASE_HEAP_USAGE + sum(
+        0x20 + _align_up(len(item.name.encode("utf-8")) + 1, 4)
+        for item in items
+    )
+
+    heap_size = max(ORIGINAL_HEAP_SIZE, _align_up(required, 0x400))
+    patch_value = heap_size >> 10
+
+    overlay2 = rom.arm9_overlays[2]
+    decompressed_data, remainder = decompress_code(overlay2.data, overlay2.compressed_size)
+    overlay_data = bytearray(decompressed_data)
+
+    overlay_data[0x1678] = patch_value
+    overlay_data[0x1688] = patch_value
+
+    compressed_data = compress_code(bytes(overlay_data))
+
+    if compressed_data is None:
+        raise ValueError("Overlay compression failed - please contact the author about this")
+
+    overlay2.data = compressed_data
+    overlay2.compressed_size = len(compressed_data)
+    rom.arm9_overlays[2] = overlay2
+
+
 def patch(rom: Rom, patch_instance: "DQIXPatch") -> None:
     if not patch_instance.has_file("new_items.json"):
         raise Exception("Tried to patch new items, but file 'new_items.json' was not found in patch!")
@@ -60,11 +90,16 @@ def patch(rom: Rom, patch_instance: "DQIXPatch") -> None:
         if len(new_items) > 3:
             logging.info("Increasing equipment menu sorting heap size")
             increase_equipment_heap(rom, len(new_items))
+            logging.info("Increasing inventory menu heap size")
+            increase_inventory_heap(rom, new_items)
 
         logging.info(f"---------- Adding new Items - {len(new_items)} total ----------")
         add_new_items(rom, new_items)
         logging.info("------------------------------")
 
+
+def _align_up(value, alignment):
+    return (value + alignment - 1) & ~(alignment - 1)
 
 def _add_item_definitions(rom: Rom, item_data: list[NewItemData], master: bool = False):
     if master:

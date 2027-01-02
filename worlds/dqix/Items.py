@@ -130,13 +130,16 @@ class DQIXItems:
 
         # noinspection bad-assignment
         multiworld_items: list[Item] = list(dict.fromkeys([loc.item for loc in world.multiworld.get_filled_locations(world.player) if loc.item is not None and world.player != loc.item.player]))
-        MAX_ITEM_NAME_LENGTH = 10
+        MAX_ITEM_NAME_LENGTH = 23
         # Benevolessence
         ap_template_item = 22159
 
         next_ap_item_id = 22380
         for i, mw_item in enumerate(multiworld_items):
-            name = f"AP | {mw_item.name[:MAX_ITEM_NAME_LENGTH]}"
+            if len(mw_item.name) > MAX_ITEM_NAME_LENGTH:
+                name = f"AP | {mw_item.name[:MAX_ITEM_NAME_LENGTH - 3]}..."
+            else:
+                name = f"AP | {mw_item.name}"
             description = f"{mw_item.name} - an item from the world known as \"{mw_item.game}\", owned by \"{world.multiworld.get_player_name(mw_item.player)}\""
             items.append(NewItemData(item_id=next_ap_item_id, source=ap_template_item, name=name, name_plural=name, description=description, sorting_rank=next_ap_item_id, localized_sorting_rank=next_ap_item_id))
             next_ap_item_id += 1
