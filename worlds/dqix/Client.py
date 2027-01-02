@@ -212,4 +212,9 @@ class DQIXClient(BizHawkClient):
 
     async def process_inventory_items(self, ctx: "BizHawkClientContext"):
         inventory_helper = InventoryHelper(ctx, self)
-        await inventory_helper.process_inventory_items()
+        current_location = await inventory_helper.read_int_from_ram(address=DQIXConstants.CURRENT_MAP, size=2)
+
+        is_at_church = current_location in DQIXConstants.CHURCHES
+        is_at_questers_rest = current_location == DQIXConstants.MAP_QUESTERS_REST
+
+        await inventory_helper.process_inventory_items(is_at_church, is_at_questers_rest)

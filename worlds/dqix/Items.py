@@ -99,40 +99,41 @@ class DQIXItems:
         items = []
         options: DQIXOptions = world.options
 
-        # Thief's Key
-        boss_key_template_code = 22042
+        # Keepsake Ring
+        important_item_template = 22158
+
+        # Little Key
+        boss_key_icon_item = 22131
         for boss_key in DQIXItems.get_allowed_boss_keys(options):
             ap_item = DQIXItems.all_items_dict[boss_key]
-            items.append(NewItemData(item_id=ap_item.code, source=boss_key_template_code, name=boss_key, name_plural=boss_key, description=f"A key of mystical origin that allows you to fight the boss known as \"{boss_key[10:]}\"", sorting_rank=ap_item.code, localized_sorting_rank=ap_item.code))
+            items.append(NewItemData(item_id=ap_item.code, source=important_item_template, name=boss_key, name_plural=boss_key, description=f"A key of mystical origin that allows you to fight the boss known as <6>{boss_key[10:]}<9>.", sorting_rank=ap_item.code, localized_sorting_rank=ap_item.code, icon_source=boss_key_icon_item))
 
         # "Wisdom of the Ancients"
-        vocations_template_id = 22250
+        vocation_icon_item = 22250
         for item_id, vocation in VOCATIONS_BY_ITEM_ID.items():
             name = f"Vocation Unlock: {vocation}"
             item = DQIXItems.all_items_dict[name]
-            items.append(NewItemData(item_id=item.code, source=vocations_template_id, name=name, name_plural=name, description=f"Allows you to change your vocation to {vocation}", sorting_rank=item.code, localized_sorting_rank=item.code))
+            items.append(NewItemData(item_id=item.code, source=important_item_template, name=name, name_plural=name, description=f"Pray to the Almighty and you shall have a vision on how to become a {vocation}.", sorting_rank=item.code, localized_sorting_rank=item.code, icon_source=vocation_icon_item))
 
         # Brilliant Biscuits
-        experience_template_id = 22180
+        experience_icon_item = 22180
         for size in ["small", "medium", "large", "huge"]:
             name = f"Experience Orb ({size})"
             name_plural = f"Experience Orbs ({size})"
             item = DQIXItems.all_items_dict[name]
-            items.append(NewItemData(item_id=item.code, source=experience_template_id, name=name, name_plural=name_plural, description=f"Grants a {size} amount of experience in your next battle",sorting_rank=item.code, localized_sorting_rank=item.code))
+            items.append(NewItemData(item_id=item.code, source=important_item_template, name=name, name_plural=name_plural, description=f"Pray to the Almighty and you shall gain a {size} amount of experience in your next battle", sorting_rank=item.code, localized_sorting_rank=item.code, icon_source=experience_icon_item))
 
-        # Dirtbag
-        experience_template_id = 22251
+        # Crown Jewel
+        experience_icon_item = 22181
         for size in ["small", "medium", "large", "huge"]:
-            name = f"Money Bag ({size})"
-            name_plural = f"Money Bags ({size})"
+            name = f"Precious Gem ({size})"
+            name_plural = f"Precious Gems ({size})"
             item = DQIXItems.all_items_dict[name]
-            items.append(NewItemData(item_id=item.code, source=experience_template_id, name=name, name_plural=name_plural, description=f"Grants a {size} amount of gold", sorting_rank=item.code, localized_sorting_rank=item.code))
+            items.append(NewItemData(item_id=item.code, source=important_item_template, name=name, name_plural=name_plural, description=f"A shiny gem that can be exchanged at the Questers Rest for some gold.", sorting_rank=item.code, localized_sorting_rank=item.code, icon_source=experience_icon_item))
 
         # noinspection bad-assignment
         multiworld_items: list[Item] = list(dict.fromkeys([loc.item for loc in world.multiworld.get_filled_locations(world.player) if loc.item is not None and world.player != loc.item.player]))
         MAX_ITEM_NAME_LENGTH = 23
-        # Benevolessence
-        ap_template_item = 22159
 
         next_ap_item_id = 22380
         for i, mw_item in enumerate(multiworld_items):
@@ -140,8 +141,29 @@ class DQIXItems:
                 name = f"AP | {mw_item.name[:MAX_ITEM_NAME_LENGTH - 3]}..."
             else:
                 name = f"AP | {mw_item.name}"
-            description = f"{mw_item.name} - an item from the world known as \"{mw_item.game}\", owned by \"{world.multiworld.get_player_name(mw_item.player)}\""
-            items.append(NewItemData(item_id=next_ap_item_id, source=ap_template_item, name=name, name_plural=name, description=description, sorting_rank=next_ap_item_id, localized_sorting_rank=next_ap_item_id))
+
+            if mw_item.classification == ItemClassification.progression:
+                # Purple Orb
+                ap_item_icon = 891
+                description = f"{mw_item.name} - a progression item from the world known as <6>{mw_item.game}<9>, owned by <6>{world.multiworld.get_player_name(mw_item.player)}<9>"
+            elif mw_item.classification == ItemClassification.useful:
+                # Blue Orb
+                ap_item_icon = 888
+                description = f"{mw_item.name} - a useful item from the world known as <6>{mw_item.game}<9>, owned by <6>{world.multiworld.get_player_name(mw_item.player)}<9>"
+            elif mw_item.classification == ItemClassification.filler:
+                # Green Orb
+                ap_item_icon = 890
+                description = f"{mw_item.name} - a filler item from the world known as <6>{mw_item.game}<9>, owned by <6>{world.multiworld.get_player_name(mw_item.player)}<9>"
+            elif mw_item.classification == ItemClassification.trap:
+                # Red Orb
+                ap_item_icon = 887
+                description = f"{mw_item.name} - a trap from the world known as <6>{mw_item.game}<9>, owned by <6>{world.multiworld.get_player_name(mw_item.player)}<9>"
+            else:
+                # Silver Orb, unclear classification
+                ap_item_icon = 892
+                description = f"{mw_item.name} - an item of unknown properties from the world known as <6>{mw_item.game}<9>, owned by <6>{world.multiworld.get_player_name(mw_item.player)}<9>"
+
+            items.append(NewItemData(item_id=next_ap_item_id, source=important_item_template, name=name, name_plural=name, description=description, sorting_rank=next_ap_item_id, localized_sorting_rank=next_ap_item_id, icon_source=ap_item_icon))
             next_ap_item_id += 1
 
         return items
@@ -179,10 +201,10 @@ class DQIXItems:
         "Vocation Unlock: Armamentalist": ItemData("Vocation Unlock: Armamentalist", 22354, ItemType.VOCATION, ItemClassification.progression),
         "Vocation Unlock: Gladiator": ItemData("Vocation Unlock: Gladiator", 22355, ItemType.VOCATION, ItemClassification.progression),
 
-        "Money Bag (small)": ItemData("Money Bag (small)", 22360, ItemType.GOLD, ItemClassification.filler),
-        "Money Bag (medium)": ItemData("Money Bag (medium)", 22361, ItemType.GOLD, ItemClassification.filler),
-        "Money Bag (large)": ItemData("Money Bag (large)", 22362, ItemType.GOLD, ItemClassification.filler),
-        "Money Bag (huge)": ItemData("Money Bag (huge)", 22363, ItemType.GOLD, ItemClassification.filler),
+        "Precious Gem (small)": ItemData("Precious Gem (small)", 22360, ItemType.GOLD, ItemClassification.filler),
+        "Precious Gem (medium)": ItemData("Precious Gem (medium)", 22361, ItemType.GOLD, ItemClassification.filler),
+        "Precious Gem (large)": ItemData("Precious Gem (large)", 22362, ItemType.GOLD, ItemClassification.filler),
+        "Precious Gem (huge)": ItemData("Precious Gem (huge)", 22363, ItemType.GOLD, ItemClassification.filler),
 
         "Experience Orb (small)": ItemData("Experience Orb (small)", 22370, ItemType.EXPERIENCE, ItemClassification.filler),
         "Experience Orb (medium)": ItemData("Experience Orb (medium)", 22371, ItemType.EXPERIENCE, ItemClassification.filler),

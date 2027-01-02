@@ -29,7 +29,7 @@ class NewItemData:
     description: str
     sorting_rank: int
     localized_sorting_rank: int
-
+    icon_source: int | None = None
 
 def write_patch(patch_instance: "DQIXPatch", opened_zipfile: zipfile.ZipFile) -> None:
     opened_zipfile.writestr("new_items.json", json.dumps([dataclasses.asdict(item) for item in patch_instance.new_custom_items]))
@@ -101,6 +101,10 @@ def patch(rom: Rom, patch_instance: "DQIXPatch") -> None:
 def _align_up(value, alignment):
     return (value + alignment - 1) & ~(alignment - 1)
 
+def _get_item_graphical_reference(item_id: int) -> int:
+    index = item_id % 1000
+    return (ord("i") << 20) | (index << 10) | index
+
 def _add_item_definitions(rom: Rom, item_data: list[NewItemData], master: bool = False):
     if master:
         archive_file = "/data/prm/itemdt.gp2"
@@ -117,6 +121,8 @@ def _add_item_definitions(rom: Rom, item_data: list[NewItemData], master: bool =
 
             new_item = definitions.copy_entry(item.item_id, item.source)
             new_item.packed_index_and_flags = (next_list_index << 12) | 0x801
+            if item.icon_source is not None:
+                new_item.graphical_reference = _get_item_graphical_reference(item.icon_source)
 
             definitions.normal_records.append(new_item)
             definitions.string_pool_data += item.name.encode("utf-8") + b'\x00'

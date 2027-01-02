@@ -37,6 +37,7 @@ all_locations_by_region: Dict[str, Dict[str, int]] = {
         "Stornway - house C": 106,
         "Stornway - armour shop": 107,
         "Stornway - item shop": 108,
+        "Stornway - cellar": 112,
         "Stornway - well": 110,
         "Stornway Castle - L1": 114,
         "Stornway Castle - B1 (SW Tower)": 115,

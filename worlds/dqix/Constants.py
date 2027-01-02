@@ -1,5 +1,6 @@
 class DQIXConstants:
     # Commonly used data and their sizes
+    CHURCHES = [1106, 109, 1202, 1307, 4201, 1506, 5801, 1903, 216, 2005, 2104, 2205, 2309, 4506]
     ITEM_TYPE_SIZE = 2
     ITEM_AMOUNT_SIZE = 1
     GOLD_VALUE_SIZE = 4
@@ -15,6 +16,7 @@ class DQIXConstants:
     BESTIARY_START_OFFSET = 0x0FA9C8
 
     CURRENT_MAP = 0x0F37D0
+    MAP_QUESTERS_REST = 50101
     #
     IN_BATTLE = 0x0F1F7C
     IN_GAME = 0x0FB348

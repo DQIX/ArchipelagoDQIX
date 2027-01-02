@@ -71,6 +71,11 @@ class BaseHelper:
         return [int.from_bytes(read_bytes[segment * segment_size:(segment * segment_size + segment_size)], "little") for segment in range(segment_count)]
 
     @staticmethod
+    def client_info(msg: str, *args):
+        logging.info("[DQIX] " + msg, *args)
+        logger.info("[DQIX] " + msg, *args)
+
+    @staticmethod
     def info(msg: str, *args):
         logging.info("[DQIX] " + msg, *args)
 

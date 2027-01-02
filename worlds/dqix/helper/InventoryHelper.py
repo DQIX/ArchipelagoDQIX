@@ -156,7 +156,7 @@ class InventoryHelper(BaseHelper):
 
         return dict(zip(addresses, values))
 
-    async def process_inventory_items(self):
+    async def process_inventory_items(self, is_at_church: bool, is_at_questers_rest: bool):
         important_items = await self.read_segments_as_ints_from_ram(DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET, DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, DQIXConstants.ITEM_TYPE_SIZE)
         important_item_counts = await self.read_segments_as_ints_from_ram(DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET, DQIXConstants.IMPORTANT_ITEMS_SEGMENTS, DQIXConstants.ITEM_AMOUNT_SIZE)
         updated_items = []
@@ -171,34 +171,36 @@ class InventoryHelper(BaseHelper):
                 continue
             processed_item = False
             # Gold items
-            if item == 22360:
-                gold_gained += important_item_counts[index] * 50
-                processed_item = True
-            elif item == 22361:
-                gold_gained += important_item_counts[index] * 500
-                processed_item = True
-            elif item == 22362:
-                gold_gained += important_item_counts[index] * 5000
-                processed_item = True
-            elif item == 22363:
-                gold_gained += important_item_counts[index] * 50000
-                processed_item = True
-            # Experience items
-            elif item == 22370:
-                xp_gained += important_item_counts[index] * 50
-                processed_item = True
-            elif item == 22371:
-                xp_gained += important_item_counts[index] * 4096
-                processed_item = True
-            elif item == 22372:
-                xp_gained += important_item_counts[index] * 12288
-                processed_item = True
-            elif item == 22373:
-                xp_gained += important_item_counts[index] * 40200
-                processed_item = True
-            elif item in [22350, 22351, 22352, 22353, 22354, 22355]:
-                unlocked_vocations.append(item)
-                processed_item = True
+            if is_at_questers_rest:
+                if item == 22360:
+                    gold_gained += important_item_counts[index] * 50
+                    processed_item = True
+                elif item == 22361:
+                    gold_gained += important_item_counts[index] * 500
+                    processed_item = True
+                elif item == 22362:
+                    gold_gained += important_item_counts[index] * 5000
+                    processed_item = True
+                elif item == 22363:
+                    gold_gained += important_item_counts[index] * 50000
+                    processed_item = True
+            if is_at_church:
+                # Experience items
+                if item == 22370:
+                    xp_gained += important_item_counts[index] * 50
+                    processed_item = True
+                elif item == 22371:
+                    xp_gained += important_item_counts[index] * 4096
+                    processed_item = True
+                elif item == 22372:
+                    xp_gained += important_item_counts[index] * 12288
+                    processed_item = True
+                elif item == 22373:
+                    xp_gained += important_item_counts[index] * 40200
+                    processed_item = True
+                elif item in [22350, 22351, 22352, 22353, 22354, 22355]:
+                    unlocked_vocations.append(item)
+                    processed_item = True
 
             if not processed_item:
                 updated_items.append(item)
@@ -207,8 +209,12 @@ class InventoryHelper(BaseHelper):
         writes_list: list[WriteAddressGuarded] = []
 
         if gold_gained > 0:
-            current_gold = await self.read_int_from_ram(DQIXConstants.GOLD_AT_HAND, DQIXConstants.GOLD_VALUE_SIZE)
-            writes_list.append(WriteAddressGuarded(DQIXConstants.GOLD_AT_HAND, DQIXConstants.GOLD_VALUE_SIZE, min(current_gold + gold_gained, 999999999), current_gold))
+            current_gold = await self.read_int_from_ram(DQIXConstants.GOLD_IN_BANK, DQIXConstants.GOLD_VALUE_SIZE)
+            updated_gold = min(current_gold + gold_gained, 99999999)
+            if updated_gold != current_gold:
+                writes_list.append(WriteAddressGuarded(DQIXConstants.GOLD_IN_BANK, DQIXConstants.GOLD_VALUE_SIZE, updated_gold, current_gold))
+                self.info(f"Updating gold in bank from {current_gold} to {updated_gold}")
+                self.client_info(f"You deposited {gold_gained}g worth of Money Bags - Your bank balance is now {updated_gold}g")
 
         if xp_gained > 0:
             char_1_xp = await self.get_character_experiences(experience_offset=DQIXConstants.CHAR_1_VOCATION_EXP_OFFSET)
@@ -221,6 +227,9 @@ class InventoryHelper(BaseHelper):
                     new_xp = current_xp + xp_gained
                     writes_list.append(WriteAddressGuarded(address, 4, new_xp, current_xp))
 
+            self.info(f"Granting {xp_gained} XP for all current characters and classes")
+            self.client_info(f"Praise the Almighty - You have gained {xp_gained} experience points!")
+
         if len(unlocked_vocations) > 0:
             data = await self.read_int_from_ram(DQIXConstants.UNLOCKABLE_VOCATIONS_OFFSET, 2)
             new_data = data
@@ -230,7 +239,8 @@ class InventoryHelper(BaseHelper):
                 if vocation_item in unlocked_vocations and not unlocked:
                     target_vocation: str = VOCATIONS_BY_ITEM_ID[vocation_item]
                     self.info("Unlocking vocation: " + target_vocation)
-                self.debug(f"Vocation Unlock - {vocation_item}: {'Yes' if unlocked else 'No'}")
+                    self.client_info(f"Praise the Almighty - You can now change your vocation to {target_vocation}!")
+                self.info(f"Vocation Unlock - {vocation_item}: {'Yes' if unlocked else 'No'}")
 
                 new_data |= VOCATION_MASKS[vocation_item]
 
@@ -247,6 +257,6 @@ class InventoryHelper(BaseHelper):
             type_address = DQIXConstants.IMPORTANT_ITEMS_TYPE_OFFSET + 2 * index
             amount_address = DQIXConstants.IMPORTANT_ITEMS_COUNTS_OFFSET + 1 * index
             writes_list.append(WriteAddressGuarded(type_address, 2, item, important_items[index]))
-            writes_list.append(WriteAddressGuarded(amount_address, 2, 0, important_item_counts[index]))
+            writes_list.append(WriteAddressGuarded(amount_address, 1, updated_item_counts[index], important_item_counts[index]))
 
         await self.guarded_write_ints_to_ram(writes_list)
